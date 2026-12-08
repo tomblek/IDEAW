@@ -48,6 +48,66 @@ describe('buildSchedule', () => {
   });
 });
 
+describe('buildSchedule edge cases', () => {
+  const withNotes = (notes: Parameters<typeof createNote>[0][]) => {
+    const t = createNoteTrack({ notes: notes.map((n) => createNote(n)) });
+    return { sketch: { ...createDefaultSketch(), tracks: [t] }, track: t };
+  };
+  it('drops notes that are too short to hear once clipped', () => {
+    const { sketch } = withNotes([
+      { pitch: 60, start: loopTicks(createDefaultSketch()) - 1, duration: 480 },
+      { pitch: 62, start: 0, duration: 1 },
+    ]);
+    expect(buildSchedule(sketch)).toEqual([]);
+  });
+  it('drops negative starts and clamps velocity', () => {
+    const { sketch } = withNotes([
+      { pitch: 60, start: -10, duration: 480 },
+      { pitch: 62, start: 0, duration: 480, velocity: 300 },
+      { pitch: 64, start: 480, duration: 480, velocity: 0 },
+    ]);
+    expect(buildSchedule(sketch).map((n) => [n.pitch, n.velocity])).toEqual([
+      [62, 127],
+      [64, 1],
+    ]);
+  });
+  it('is sorted by time, then pitch, then track order', () => {
+    const a = createNoteTrack({ notes: [createNote({ pitch: 64, start: 0, duration: 480 })] });
+    const b = createNoteTrack({
+      notes: [
+        createNote({ pitch: 64, start: 0, duration: 480 }),
+        createNote({ pitch: 60, start: 0, duration: 480 }),
+      ],
+    });
+    const out = buildSchedule({ ...createDefaultSketch(), tracks: [a, b] });
+    expect(out.map((n) => [n.pitch, n.trackId])).toEqual([
+      [60, b.id],
+      [64, a.id],
+      [64, b.id],
+    ]);
+  });
+  it('plays nothing for an empty or all-muted sketch', () => {
+    const { sketch, track } = withNotes([{ pitch: 60, start: 0, duration: 480 }]);
+    expect(buildSchedule({ ...sketch, tracks: [{ ...track, muted: true }] })).toEqual([]);
+    expect(buildSchedule({ ...sketch, tracks: [] })).toEqual([]);
+  });
+  it('is pure: the same sketch gives equal output and does not mutate the input', () => {
+    const { sketch } = withNotes([{ pitch: 60, start: 0, duration: 480 }]);
+    const frozen = structuredClone(sketch);
+    expect(buildSchedule(sketch)).toEqual(buildSchedule(sketch));
+    expect(sketch).toEqual(frozen);
+  });
+  it('respects tempo-independence: ticks do not change with bpm or meter-free edits', () => {
+    const { sketch } = withNotes([{ pitch: 60, start: 480, duration: 480 }]);
+    expect(buildSchedule({ ...sketch, bpm: 60 })).toEqual(buildSchedule({ ...sketch, bpm: 200 }));
+  });
+  it('shortens the loop: a note beyond a shorter loop disappears', () => {
+    const { sketch } = withNotes([{ pitch: 60, start: 4 * 480 * 2, duration: 480 }]);
+    expect(buildSchedule({ ...sketch, lengthBars: 4 })).toHaveLength(1);
+    expect(buildSchedule({ ...sketch, lengthBars: 1 })).toHaveLength(0);
+  });
+});
+
 describe('fake engine', () => {
   it('starts locked and only plays after unlock', async () => {
     const e = createFakeEngine();
