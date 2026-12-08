@@ -5,6 +5,10 @@
 :root {
   color-scheme: dark;
 
+  /* Left margin that lines the chord blocks up with the piano roll's timeline: the roll's key gutter
+     (GUTTER_W = 56px in ui/pianoroll/geometry.ts) minus the chord lane's 12px side padding. Change both together. */
+  --roll-gutter: 44px;
+
   /* surfaces, darkest to lightest */
   --bg: #111215;
   --panel-sunken: #0c0d0f;

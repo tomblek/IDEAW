@@ -36,3 +36,10 @@ Oldest first. Append new entries at the bottom; never rewrite old ones. Hub-only
 Hub started four parallel cloud sessions from `main` (3aa6152), one per stream, using the PLAN.md kickoff prompt:
 A Chords → `ws/a-chords`, B Engine → `ws/b-engine`, C Piano roll → `ws/c-pianoroll`, D Shell → `ws/d-shell`.
 Status board and NEXT updated. Streams push to their own branch and do not open PRs; the hub merges.
+
+## 2026-12-08: Phase 1 streams A–D built and integrated (on `claude/cool-fermi-eb2yy1`, not `main`)
+All four cloud sessions finished in about 8 minutes and reported "ready to merge". Hub merged them into one branch (D first, because of its
+`contract:` commit; then A, B, C; no conflicts). Combined result: `pnpm check` green (205 unit tests), e2e 27 green, build ok.
+One integration bug found only in the combination: stream A's e2e counted track-list buttons (now 22 with D's rows) → counts `track-N` rows, as D did in smoke.
+One layout gap found by screenshot: chord blocks were 44px left of the roll's bars (`--roll-gutter` unset) → token added in `ui/common/theme.css`, guarded by `tests/e2e/m1-integration.spec.ts`.
+Stream notes: notes/streams/{A-chords,B-engine,C-pianoroll,D-shell}.md. Proposed decisions are not yet numbered (see NEXT item 3). Listening checks still owed by the user.

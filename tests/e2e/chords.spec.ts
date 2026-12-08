@@ -83,5 +83,5 @@ test('voicing controls, the extend hint and Bake', async ({ page }) => {
   await expect(page.getByTestId('chord-extend-hint')).toBeHidden();
 
   await page.getByTestId('chord-bake').click();
-  await expect(page.getByTestId('track-list').getByRole('button')).toHaveCount(4);
+  await expect(page.getByTestId(/^track-\d$/)).toHaveCount(4);
 });
