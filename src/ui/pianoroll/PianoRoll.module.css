@@ -21,7 +21,8 @@
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   padding: 4px 10px;
   border-bottom: 1px solid var(--border);
   background: var(--panel);
@@ -167,4 +168,37 @@
   fill: #20242b;
   font: 600 10px var(--font-ui);
   pointer-events: none;
+}
+
+.sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border);
+}
+
+.toolGroup {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.ghost {
+  fill: var(--accent);
+  opacity: 0.16;
+  pointer-events: none;
+}
+.ghostRoot {
+  fill: var(--accent);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.paint {
+  fill: var(--accent);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.zoom {
+  width: 80px;
 }
