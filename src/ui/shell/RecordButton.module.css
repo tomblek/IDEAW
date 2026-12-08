@@ -1,0 +1,42 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rec {
+  min-width: 82px;
+  gap: 7px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: var(--inset);
+}
+
+.hot .dot {
+  box-shadow: 0 0 8px var(--danger);
+}
+
+.live .dot {
+  animation: pulse 0.9s ease-in-out infinite;
+}
+
+.midi {
+  display: inline-flex;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live .dot {
+    animation: none;
+  }
+}
