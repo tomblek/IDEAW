@@ -3,7 +3,8 @@ import { createDefaultSketch, newId, type Sketch } from '@/model';
 import { useApp } from '@/store';
 import { pitchClassName } from '@/theory';
 import { Button, useShortcut } from '@/ui/common';
-import { timeAgo, variationName } from './format';
+import { distinctName, timeAgo, variationName } from './format';
+import { QuickSwitcher } from './QuickSwitcher';
 import styles from './SketchbookPanel.module.css';
 import { type SketchMetaView, useSketchbookService } from './service';
 
@@ -26,6 +27,8 @@ export function SketchbookPanel() {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
+  const [switcher, setSwitcher] = useState(false);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -77,10 +80,32 @@ export function SketchbookPanel() {
     else say('That sketch could not be read.');
   };
 
-  const newSketch = useCallback(() => {
-    void openSketch(createDefaultSketch());
-  }, [openSketch]);
-  useShortcut('alt+n', newSketch);
+  const newSketch = useCallback(async () => {
+    const fresh = createDefaultSketch();
+    // Two sketches made in the same minute would share a name: ask the store of names, not the (possibly stale) list.
+    const taken = service ? (await service.list()).map((m) => m.name) : [];
+    await openSketch({ ...fresh, name: distinctName(fresh.name, taken) });
+  }, [openSketch, service]);
+  useShortcut('alt+n', () => void newSketch());
+
+  const closeSwitcher = useCallback(() => {
+    setSwitcher(false);
+    returnFocus.current?.focus();
+    returnFocus.current = null;
+  }, []);
+  useShortcut(
+    'mod+k',
+    () => {
+      if (switcher) return closeSwitcher();
+      returnFocus.current = document.activeElement as HTMLElement | null;
+      setSwitcher(true);
+    },
+    { inInput: true },
+  );
+  const listForSwitcher = useCallback(async () => {
+    await service?.flush();
+    return (await service?.list()) ?? [];
+  }, [service]);
 
   const duplicate = async (metaId: string) => {
     if (!service) return;
@@ -189,7 +214,11 @@ export function SketchbookPanel() {
     <section className={styles.panel} data-testid="sketchbook" aria-label="Sketchbook">
       <header className={styles.head}>
         <h2 className={styles.title}>Sketchbook</h2>
-        <Button onClick={newSketch} title="New sketch (Alt N)" data-testid="sketch-new">
+        <Button
+          onClick={() => void newSketch()}
+          title="New sketch (Alt N)"
+          data-testid="sketch-new"
+        >
           + New
         </Button>
         <Button
@@ -298,6 +327,17 @@ export function SketchbookPanel() {
           );
         })}
       </ul>
+      {switcher && (
+        <QuickSwitcher
+          load={listForSwitcher}
+          currentId={current.id}
+          onClose={closeSwitcher}
+          onPick={(id) => {
+            closeSwitcher();
+            void open(id);
+          }}
+        />
+      )}
       {toast && (
         <div className={styles.toast} role="status" data-testid="sketch-toast">
           <span>{toast.text}</span>

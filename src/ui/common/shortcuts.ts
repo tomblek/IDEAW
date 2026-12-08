@@ -79,7 +79,8 @@ export function registerShortcut(shortcut: Shortcut): () => void {
 
 /** Esc leaves a text input; every other key is ignored while one has focus (unless `inInput`). */
 export function handleKeyDown(e: KeyboardEvent): boolean {
-  if (e.isComposing) return false;
+  // A handler that already handled the key (e.g. Del in the piano roll) calls preventDefault: don't handle it twice.
+  if (e.isComposing || e.defaultPrevented) return false;
   const combo = comboOf(e);
   if (!combo) return false;
   const inText = isTextInput(e.target);

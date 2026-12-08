@@ -5,7 +5,9 @@ import { createAppStore } from '@/store';
 import { createInput, type InputController } from './controller';
 import type { MidiAccessLike, MidiInputLike } from './midi';
 
-function setup(opts: { requestMidi?: () => Promise<MidiAccessLike> } = {}) {
+function setup(
+  opts: { requestMidi?: () => Promise<MidiAccessLike>; getMetronome?: () => boolean } = {},
+) {
   const store = createAppStore(createDefaultSketch());
   const engine = createFakeEngine();
   let pos = 0;
@@ -16,6 +18,7 @@ function setup(opts: { requestMidi?: () => Promise<MidiAccessLike> } = {}) {
     engine,
     target: target as unknown as Window,
     requestMidi: opts.requestMidi ?? null,
+    getMetronome: opts.getMetronome,
   });
   const key = (type: 'keydown' | 'keyup', code: string, extra: Record<string, unknown> = {}) => {
     const e = Object.assign(new Event(type, { cancelable: true }), { code, ...extra });
@@ -117,6 +120,27 @@ describe('live input', () => {
       vi.advanceTimersByTime(1);
       expect(input.getSnapshot().status).toBe('recording');
       expect(calls(ctx.engine, 'setMetronome').at(-1)?.[1]).toEqual([false]);
+    });
+
+    it('restores the click to what it was (on) when the count-in ends', async () => {
+      const c = setup({ getMetronome: () => true });
+      c.input.toggleKeysMode();
+      c.input.toggleArm();
+      await c.engine.unlock();
+      c.engine.play();
+      vi.advanceTimersByTime((4 * 60_000) / 100);
+      expect(c.input.getSnapshot().status).toBe('recording');
+      expect(calls(c.engine, 'setMetronome').at(-1)?.[1]).toEqual([true]);
+    });
+
+    it('restores the click when the take is stopped during the count-in', async () => {
+      const c = setup({ getMetronome: () => true });
+      c.input.toggleKeysMode();
+      c.input.toggleArm();
+      await c.engine.unlock();
+      c.engine.play();
+      c.input.toggleArm();
+      expect(calls(c.engine, 'setMetronome').at(-1)?.[1]).toEqual([true]);
     });
 
     it('ignores notes played during the count-in', async () => {

@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { comboOf, normalizeCombo } from './shortcuts';
+import { comboOf, handleKeyDown, normalizeCombo, registerShortcut } from './shortcuts';
 
 const ev = (
   code: string,
@@ -29,5 +30,29 @@ describe('shortcut combos', () => {
   });
   it('ignores bare modifiers', () => {
     expect(comboOf(ev('ShiftLeft', { shiftKey: true }))).toBeNull();
+  });
+});
+
+describe('handleKeyDown', () => {
+  const key = (code: string) => new KeyboardEvent('keydown', { code, cancelable: true });
+
+  it('runs the registered shortcut and prevents the default', () => {
+    let runs = 0;
+    const off = registerShortcut({ combo: 'q', run: () => void runs++ });
+    const e = key('KeyQ');
+    expect(handleKeyDown(e)).toBe(true);
+    expect(runs).toBe(1);
+    expect(e.defaultPrevented).toBe(true);
+    off();
+  });
+
+  it('ignores an event another handler already prevented (the J↔K rule)', () => {
+    let runs = 0;
+    const off = registerShortcut({ combo: 'delete', run: () => void runs++ });
+    const e = key('Delete');
+    e.preventDefault();
+    expect(handleKeyDown(e)).toBe(false);
+    expect(runs).toBe(0);
+    off();
   });
 });

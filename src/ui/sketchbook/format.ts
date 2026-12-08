@@ -21,3 +21,24 @@ export function variationName(name: string, taken: string[]): string {
     if (!used.has(candidate)) return candidate;
   }
 }
+
+/** `name`, or `name (2)`, `name (3)`… when it is already in `taken`. Used for new sketches made within the same minute. */
+export function distinctName(name: string, taken: string[]): string {
+  const used = new Set(taken);
+  if (!used.has(name)) return name;
+  for (let n = 2; ; n++) {
+    const candidate = `${name} (${n})`;
+    if (!used.has(candidate)) return candidate;
+  }
+}
+
+/** Quick-switcher list: newest first (by last edit), then only the names that contain `query` (case-insensitive). */
+export function filterSketches<T extends { name: string; updatedAt: number }>(
+  metas: readonly T[],
+  query: string,
+): T[] {
+  const q = query.trim().toLowerCase();
+  return metas
+    .filter((m) => m.name.toLowerCase().includes(q))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+}

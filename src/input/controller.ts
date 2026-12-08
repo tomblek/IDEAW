@@ -51,8 +51,8 @@ export interface InputOptions {
   requestMidi?: RequestMidiAccess | null;
   /** Where the keyboard listens. Defaults to `window`. */
   target?: Pick<Window, 'addEventListener' | 'removeEventListener'>;
-  /** Metronome state to restore when the count-in ends (the app doesn't expose it; default off). */
-  metronomeAfterCountIn?: boolean;
+  /** The metronome's current on/off state, so the count-in can restore it (default: off). */
+  getMetronome?: () => boolean;
 }
 
 const DEFAULT_VELOCITY = 100;
@@ -124,7 +124,7 @@ export function createInput(opts: InputOptions): InputController {
     set({ status: 'countin' });
     engine.setMetronome(true); // an audible bar before the take
     countInTimer = setTimeout(() => {
-      engine.setMetronome(opts.metronomeAfterCountIn ?? false);
+      engine.setMetronome(opts.getMetronome?.() ?? false);
       if (snapshot.status === 'countin') set({ status: 'recording' });
     }, barMs);
   };
@@ -163,7 +163,7 @@ export function createInput(opts: InputOptions): InputController {
   /** Leave count-in/recording, keeping what was played. */
   const finishTake = (next: RecordStatus) => {
     const wasLive = snapshot.status === 'countin' || snapshot.status === 'recording';
-    if (snapshot.status === 'countin') engine.setMetronome(opts.metronomeAfterCountIn ?? false);
+    if (snapshot.status === 'countin') engine.setMetronome(opts.getMetronome?.() ?? false);
     commitTake();
     if (wasLive || snapshot.status !== next) set({ status: next });
   };

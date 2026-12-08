@@ -13,6 +13,7 @@ export {
   UndoIcon,
 } from './Icons';
 export { InlineText } from './InlineText';
+export { getMetronome, setMetronome, useMetronome } from './metronome';
 export { NumberDrag } from './NumberDrag';
 export { Select } from './Select';
 export { Slider } from './Slider';
