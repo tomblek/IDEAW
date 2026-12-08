@@ -82,6 +82,20 @@ describe('autosave', () => {
     auto.stop();
   });
 
+  it('leaves a synchronous copy in localStorage when the page is closing, and removes it once stored', async () => {
+    localStorage.clear();
+    const base = createDefaultSketch();
+    const { store, set } = fakeStore(base);
+    const auto = createAutosave(store, book);
+    set({ ...base, bpm: 88 });
+    window.dispatchEvent(new Event('pagehide'));
+    expect(JSON.parse(localStorage.getItem('ideaw:pending-sketch') ?? '{}').bpm).toBe(88);
+    await auto.flush();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(localStorage.getItem('ideaw:pending-sketch')).toBeNull();
+    auto.stop();
+  });
+
   it('keeps going after a failed write', async () => {
     const base = createDefaultSketch();
     const { store, set } = fakeStore(base);

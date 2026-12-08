@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createDefaultSketch } from '@/model';
 import { loadInitialSketch } from './boot';
 import { LEGACY_LOCAL_KEY } from './legacy';
+import { PENDING_KEY } from './pending';
 import { sketchbook } from './sketchbook';
 
 beforeEach(async () => {
@@ -33,6 +34,26 @@ describe('loadInitialSketch', () => {
     await sketchbook.save(b);
     await sketchbook.setLastOpened('deleted');
     expect((await loadInitialSketch()).name).toBe('B');
+  });
+
+  it('recovers the copy saved while the tab was closing when it is newer than the stored one', async () => {
+    const stored = { ...createDefaultSketch(), name: 'Stored', updatedAt: 1 };
+    await sketchbook.save(stored);
+    await sketchbook.setLastOpened(stored.id);
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ ...stored, bpm: 140, updatedAt: 2 }));
+    const s = await loadInitialSketch();
+    expect(s.bpm).toBe(140);
+    expect((await sketchbook.load(stored.id))?.bpm).toBe(140);
+    expect(localStorage.getItem(PENDING_KEY)).toBeNull();
+  });
+
+  it('drops a closing-tab copy that is older than the stored sketch', async () => {
+    const stored = { ...createDefaultSketch(), name: 'Stored', bpm: 120, updatedAt: 5 };
+    await sketchbook.save(stored);
+    await sketchbook.setLastOpened(stored.id);
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ ...stored, bpm: 90, updatedAt: 2 }));
+    expect((await loadInitialSketch()).bpm).toBe(120);
+    expect(localStorage.getItem(PENDING_KEY)).toBeNull();
   });
 
   it('imports the M0 localStorage sketch once, then removes it', async () => {

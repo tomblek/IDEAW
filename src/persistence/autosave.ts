@@ -1,6 +1,7 @@
 // Autosave: every sketch change is written after a short pause, and at once when the tab is hidden or closed
 // (principle 5: never lose an idea).
 import type { Sketch } from '@/model';
+import { clearPending, writePending } from './pending';
 import { sketchbook } from './sketchbook';
 
 /** The slice of the app store autosave needs (`typeof useApp` satisfies it; persistence never imports `store`). */
@@ -29,16 +30,21 @@ export function createAutosave(
   let pending = false;
   let chain: Promise<void> = Promise.resolve();
 
-  const write = (): Promise<void> => {
+  const write = (leaving = false): Promise<void> => {
     clearTimeout(timer);
     timer = undefined;
     if (!pending) return chain;
     pending = false;
     const sketch = store.getState().sketch;
+    // IndexedDB can lose a race with a closing tab; localStorage cannot (see pending.ts).
+    if (leaving) writePending(sketch);
     // Writes are chained so an older sketch can never land after a newer one.
     chain = chain
       .then(() => book.save(sketch))
       .then(() => book.setLastOpened(sketch.id))
+      .then(() => {
+        if (!pending) clearPending();
+      })
       .catch(() => {
         // Storage blocked or full: keep working; the idea is still in memory. The next change retries.
       });
@@ -50,13 +56,13 @@ export function createAutosave(
     () => {
       pending = true;
       clearTimeout(timer);
-      timer = setTimeout(write, debounceMs);
+      timer = setTimeout(() => void write(), debounceMs);
     },
   );
   const onHide = () => {
-    if (document.visibilityState === 'hidden') void write();
+    if (document.visibilityState === 'hidden') void write(true);
   };
-  const onPageHide = () => void write();
+  const onPageHide = () => void write(true);
   document.addEventListener('visibilitychange', onHide);
   window.addEventListener('pagehide', onPageHide);
 

@@ -19,6 +19,7 @@ async function at(page: Page, beat: number, pitch: number) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?engine=fake');
+  await expect(page.getByTestId('app-layout')).toBeVisible(); // boot is async (IndexedDB)
   // Scroll the roll so C5 (72) is visible regardless of the viewport size.
   await page.getByTestId('roll-scroll').evaluate((el) => {
     el.scrollTop = (108 - 72) * 16 - el.clientHeight / 2;

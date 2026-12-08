@@ -89,15 +89,23 @@
 }
 
 .actions {
-  display: none;
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: flex;
   gap: 2px;
-  padding: 0 6px 4px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  opacity: 0;
+  pointer-events: none;
 }
 
+/* An overlay, not a layout change: nothing shifts under the pointer when it appears. */
 .row:hover .actions,
 .row:focus-within .actions {
-  display: flex;
-  flex-wrap: wrap;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .actions button {

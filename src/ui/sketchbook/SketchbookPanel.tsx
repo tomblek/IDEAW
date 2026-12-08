@@ -196,7 +196,7 @@ export function SketchbookPanel() {
           variant="ghost"
           onClick={() => fileInput.current?.click()}
           title="Import sketches from a JSON file"
-          data-testid="sketch-import"
+          data-testid="sketch-import-button"
         >
           Import
         </Button>
@@ -261,25 +261,37 @@ export function SketchbookPanel() {
                 <button
                   type="button"
                   title="Rename"
+                  aria-label="Rename"
                   onClick={() => {
                     setDraft(m.name);
                     setRenaming(m.id);
                   }}
                 >
-                  Rename
+                  ✎
                 </button>
                 <button
                   type="button"
                   title="Save a copy as a variation"
+                  aria-label="Variation"
                   onClick={() => void duplicate(m.id)}
                 >
-                  Variation
+                  ⧉
                 </button>
-                <button type="button" title="Export as JSON" onClick={() => void exportOne(m.id)}>
-                  Export
+                <button
+                  type="button"
+                  title="Export as JSON"
+                  aria-label="Export"
+                  onClick={() => void exportOne(m.id)}
+                >
+                  ⤓
                 </button>
-                <button type="button" title="Delete" onClick={() => void remove(m.id)}>
-                  Delete
+                <button
+                  type="button"
+                  title="Delete"
+                  aria-label="Delete"
+                  onClick={() => void remove(m.id)}
+                >
+                  ✕
                 </button>
               </span>
             </li>

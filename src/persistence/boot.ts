@@ -2,12 +2,25 @@
 import { createDefaultSketch, type Sketch } from '@/model';
 import { type Autosave, createAutosave, type SketchStore } from './autosave';
 import { clearLegacySketch, readLegacySketch } from './legacy';
+import { clearPending, readPending } from './pending';
 import { createSketchbookService, type SketchbookService } from './service';
 import { sketchbook } from './sketchbook';
 
-/** Last-opened sketch → the M0 localStorage sketch (imported once) → the newest one → a fresh default. */
+/** Unsaved tab-close copy → last-opened sketch → the M0 localStorage sketch (imported once) → the newest one → a fresh default. */
 export async function loadInitialSketch(book: typeof sketchbook = sketchbook): Promise<Sketch> {
   try {
+    // A sketch saved synchronously while the tab was closing beats a slower IndexedDB write that never finished.
+    const pending = readPending();
+    if (pending) {
+      const stored = await book.load(pending.id);
+      if (!stored || pending.updatedAt >= stored.updatedAt) {
+        await book.save(pending);
+        await book.setLastOpened(pending.id);
+        clearPending();
+        return pending;
+      }
+      clearPending();
+    }
     const lastId = await book.lastOpenedId();
     const last = lastId ? await book.load(lastId) : null;
     if (last) return last;

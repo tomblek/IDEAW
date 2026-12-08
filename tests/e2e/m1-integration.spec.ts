@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 // M1 integration: checks that only make sense with the streams combined. Fake engine, so no sound.
 test.beforeEach(async ({ page }) => {
   await page.goto('/?engine=fake');
+  await expect(page.getByTestId('app-layout')).toBeVisible(); // boot is async (IndexedDB)
 });
 
 test('chord blocks line up with the piano roll bars', async ({ page }) => {
