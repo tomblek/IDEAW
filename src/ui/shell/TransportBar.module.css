@@ -1,13 +1,60 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   height: 100%;
-  padding: 0 12px;
-  background: var(--panel);
+  padding: 0 14px;
+  background: linear-gradient(var(--panel-raised), var(--panel));
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 40%);
 }
 
 .brand {
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+}
+
+.name {
+  max-width: 200px;
+  font-weight: 600;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 12px 0;
+  background: var(--border);
+}
+
+.play {
+  width: 74px;
+  height: 34px;
+  font-size: 13px;
+}
+
+.selectCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.caption {
+  color: var(--text-faint);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.spacer {
+  flex: 1;
 }
