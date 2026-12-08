@@ -56,3 +56,6 @@ Branches `ws/e-sketchbook`, `ws/f-export`, `ws/g-input`, `ws/h-harmony`, `ws/i-m
   Cosmetic only: the menu's "WAV file" label wraps to two lines. D-029..D-031.
 - H Harmony helpers (about 4 minutes): patterns, auto-bass ("Fill bass"), `?` suggestions. Integrated on top of F: check green (248 unit tests), e2e 34 green, build ok, screenshot shows the pattern selector,
   bass style and Fill bass in the chord lane. No integration fixes. D-032..D-034. Listening checks owed: arp-up and pulse-8 on `C Am F G`, root-fifth against the bass preset.
+- G Live input (about 5 minutes): keys mode, Web MIDI, recording with count-in, Rec/Keys/MIDI controls. Its `contract:` wiring commit (App.tsx, main.tsx, TransportBar `children`) merged cleanly with F's TransportBar change.
+  On top of F+H: check green (285 unit tests), e2e 36 green, build ok, screenshot shows Rec, Keys, the MIDI picker and Export in the transport bar. D-035..D-037.
+  Known: the count-in switches Click off afterwards; the quantize grid is fixed at an eighth. Listening checks owed (keys mode, count-in, MIDI velocity, overdub).

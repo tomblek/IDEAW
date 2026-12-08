@@ -1,5 +1,5 @@
 # Stream G: Live input
-Branch: ws/g-input · Started: 2026-12-08 · Status: ready to merge (after the `contract:` wiring commit lands on `main`)
+Branch: ws/g-input · Started: 2026-12-08 · Status: merged (2026-12-08; decisions folded into D-035..D-037)
 
 ## Checklist
 - [x] Computer keyboard as an instrument: `A S D F G H J K` white keys (C4–C5), `W E T Y U` black keys, `Z`/`X` octave down/up; plays the selected note track through `startNote`/`stopNote`. Only active in keys mode (toggle: <kbd>⇧K</kbd> or the Keys button), so it doesn't fight shortcuts.

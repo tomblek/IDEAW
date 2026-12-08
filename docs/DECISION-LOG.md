@@ -279,3 +279,24 @@ The bass is one pass tiled by `loopNotes` (shared with `renderChordTrack`). Styl
 Why: the default selection is Melody and the default sketch has a Bass track; appending would duplicate notes on a second press.
 Rejected: appending.
 Known: if the chord track's own bass toggle is on, the bass is doubled; turn it off by hand.
+
+## D-035 · 2026-12-08 · Live input is a React-free controller; the UI types its prop structurally
+Status: active
+Decision: (stream G) `input/controller.ts` (`createInput`) exposes `subscribe`/`getSnapshot` and has no React. `ui/shell/RecordButton` takes a structural `RecordSource` prop.
+`app/main.tsx` creates the controller and `app/App.tsx` joins the two (isolated `contract:` commit, no API change; `TransportBar` takes `children`).
+Why: UI features may not import `input/` (ARCHITECTURE §3), and `input/` may not import React or `ui/common`; `app/` is the only place they meet.
+Rejected: a store slice for record state (nobody else needs it, and it would be a contract change).
+
+## D-036 · 2026-12-08 · Keys mode is an explicit toggle (Shift+K) and swallows the piano letters while on
+Status: active
+Decision: (stream G) `A S D F G H J K` (white keys, C4–C5), `W E T Y U` (black keys) and `Z`/`X` (octave) play the selected note track only while keys mode is on.
+Its listener runs in the capture phase, ahead of the shortcut registry. Modified keys (Ctrl, ⌘, Alt, Shift) always pass through.
+Why: letters are shortcuts (<kbd>M</kbd>, <kbd>S</kbd>, <kbd>K</kbd>…), so an always-on keyboard would fight them.
+
+## D-037 · 2026-12-08 · A recorded take is committed on stop or disarm, quantized then, as one undo step
+Status: active
+Decision: (stream G) while recording, notes sound live through `startNote` but are not written to the sketch. On stop or disarm the take is quantized (start and end each snap to the nearest
+grid line, minimum one step; a start rounding to the loop end wraps to 0; a held note is cut at the loop end) and merged in one gesture. A take that runs several passes layers (overdub);
+a note with the same pitch and start as an existing one replaces it. The count-in is one bar of clicks, time-based.
+Why: PLAN.md asks for one undo step per take; live commits would flood history and rebuild the schedule per note.
+Known: the quantize grid is fixed at an eighth (not the roll's snap); the count-in turns Click off afterwards because the metronome state is in `TransportBar`, not readable.
