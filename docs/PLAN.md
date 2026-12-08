@@ -156,7 +156,7 @@ Branch: ws/<…> · Started: YYYY-MM-DD · Status: in progress | ready to merge 
 
 ### Stream A: Chords (theory + chord lane)
 
-Owns `src/theory/**`, `src/ui/chords/**`, `docs/specs/chord-text.md`. Size: M (1–2 sessions).
+Owns `src/theory/**`, `src/ui/chords/**`, `docs/specs/chord-text.md`. Size: M (1–2 sessions; the picker is the last item).
 
 - [ ] Tokenizer and parser per spec §1–§3 and §5 (free/bar mode, holds, rests, `%`, comments, slash chords, alias table → `tonal`).
 - [ ] Errors with `src` ranges; never throws; an invalid slot becomes a rest.
@@ -166,9 +166,12 @@ Owns `src/theory/**`, `src/ui/chords/**`, `docs/specs/chord-text.md`. Size: M (1
 - [ ] Key independence test (D-019): `renderChordTrack` returns identical notes for the same text in C major, A minor and F# major.
 - [ ] `ChordLane` UI: monospace text input with inline error underlines (overlay) and a tooltip message; chord blocks row aligned to `store.view`; "loop is N bars, progression is M: extend?" hint; Bake button (`bakeChordTrack`).
 - [ ] Voicing controls: octave −/+ and a bass on/off toggle.
+- [ ] **Chord picker** (manual entry, D-022; build it last so text entry ships first): a compact strip under the text input with the 12 roots, a short row of qualities (maj, m, 7, maj7, m7, dim, sus4, …), an optional bass note, and a row of the key's in-key chords as letters. Clicking appends the chord to the text and auditions it with `previewNote`. With a chord block selected, a click replaces that chord and <kbd>⌫</kbd> removes it.
+- [ ] The picker only edits text: a pure splice helper that uses the `src` ranges from `parseProgression`, respects free vs. bar mode, then calls `setChordText`. No contract change (a new export from `theory/index.ts` would be a `contract:` commit). Tests: append to empty text, append in free and bar mode, replace a middle chord, delete, invalid tokens next to the target, and a key change leaves the text untouched (D-019).
+- [ ] Propose a shortcut to show or hide the picker in the stream file; the hub adds it to PRODUCT.md.
 - [ ] Shortcut target (D-020): pressing <kbd>C</kbd> focuses the input. `ChordLane` already registers it with `registerFocusTarget('chords', …)` from `ui/common`; stream D's shortcut calls `focusTarget('chords')`.
 
-**Done:** F2 works against the fake engine in e2e; all fixtures pass; a listening check of the default progression sounds smooth.
+**Done:** F2 works against the fake engine in e2e, by typing and by clicking the picker; all fixtures pass; a listening check of the default progression sounds smooth.
 
 ### Stream B: Engine (audio)
 
@@ -291,7 +294,7 @@ recent-sketch quick switcher (<kbd>Ctrl/⌘ K</kbd>).
 - [ ] Changing BPM while playing stays in time.
 - [ ] Mute and solo combinations behave as expected; volume changes are smooth (no zipper noise).
 - [ ] Note preview on click in the piano roll is immediate (it feels under 30 ms).
-- [ ] The master doesn't clip with all four tracks at full volume.
+- [ ] The master doesn't clip with all six tracks at full volume.
 - [ ] The default sketch sounds pleasant enough to want to keep going.
 
 ## Risks and mitigations

@@ -7,8 +7,8 @@ One user, local-first, no backend. **Status:** M0 Foundation is built; waiting o
 ## Product principles (ranked; the higher one wins a conflict)
 1. **Capture beats polish.** Hearing the idea fast matters more than sound quality.
 2. **Sound in seconds.** Open → loop playing in under 10 s. New sketches come pre-filled and play on Space.
-3. **Small on purpose.** ≤4 MIDI tracks, built-in synths, one loop. Mixing, sound design and arrangement belong in the real DAW.
-4. **Text is an instrument.** Chords are typed (`| Dm7 G7 | Cmaj7 |`). If typing beats clicking, offer text.
+3. **Small on purpose.** ≤6 MIDI tracks, built-in synths, one loop. Mixing, sound design and arrangement belong in the real DAW.
+4. **Text is an instrument.** Chords are typed (`| Dm7 G7 | Cmaj7 |`), or clicked in with the chord picker, which writes the same text. If typing beats clicking, offer text.
 5. **Never lose an idea.** Autosave every change, undo everything, one-click export.
 6. **Keyboard first.** Every common action has a shortcut.
 7. **Graduate ideas out.** Every sketch exports cleanly (MIDI per track, WAV).

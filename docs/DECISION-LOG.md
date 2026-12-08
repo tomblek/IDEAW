@@ -165,3 +165,16 @@ Why: the user asked for it at the M0 contract review. Four leaves little room be
 a pad, or a Baked chord layer. It is still small enough that every track fits on screen and no mixer is needed.
 Rejected: unlimited tracks (that is a DAW, principle 3); keeping 4.
 Amends: D-017 and the "at most 4 MIDI tracks" wording in D-001 and PRODUCT.md (the log stays append-only).
+
+## D-022 · 2026-12-08 · Chords can also be clicked in; the picker writes into the chord text
+Status: active
+Decision: the chord lane gets a click-to-build chord picker next to the text input: 12 roots, a short row of qualities, an optional bass note,
+and the current key's in-key chords shown as letters. Clicking appends a chord to the track's text and auditions it; with a chord block
+selected it replaces that chord. The picker is only another way to edit the text: it splices the string (using the `src` ranges from
+`parseProgression`) and calls `setChordText`. No model, store or engine contract changes. Stream A builds it, as its last item.
+Why: the user asked for a manual way to make chords as well as text. Clicking is quicker for browsing and auditioning chords you can't
+name yet, while typing stays quickest when you know the symbols. Keeping the text as the only stored form keeps D-006 intact: one source of
+truth, trivial undo and storage, Bake unchanged. It also respects D-019, because changing the key changes the in-key row but never the text.
+Rejected: storing hand-built chords as separate data or blocks (two sources of truth, and D-006 already rejected two-way sync);
+picking individual pitches in the chord lane (that is the piano roll plus Bake); a Roman-numeral palette (D-019).
+Amends: principle 4's wording "typed, not clicked" in PRODUCT.md and CLAUDE.md. Its rank is unchanged: text stays first.

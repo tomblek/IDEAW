@@ -16,10 +16,10 @@
 1. **Capture beats polish.** Hearing the idea quickly matters more than how good it sounds.
 2. **Sound in seconds.** From opening the app to a loop playing takes under 10 seconds. No setup
    dialogs, no loading screens. A new sketch comes pre-filled and plays on <kbd>Space</kbd>.
-3. **Small on purpose.** At most 4 MIDI tracks, built-in synths, one loop. Mixing, sound design and
+3. **Small on purpose.** At most 6 MIDI tracks, built-in synths, one loop. Mixing, sound design and
    arrangement belong in the real DAW. Test for every feature: *does it make sketching faster?*
-4. **Text is an instrument.** Chords are typed, not clicked: `| Dm7 G7 | Cmaj7 |`. If typing is
-   faster than clicking for something, offer a text input.
+4. **Text is an instrument.** Chords are typed first: `| Dm7 G7 | Cmaj7 |`. If typing is
+   faster than clicking for something, offer a text input. A click-to-build chord picker is welcome, but it writes into that same text (D-022).
 5. **Never lose an idea.** Every change autosaves, everything can be undone, and export is one click.
 6. **Keyboard first.** Every common action has a shortcut. The mouse is for drawing notes.
 7. **Graduate ideas out.** Every sketch exports cleanly (MIDI per track, WAV) to a real DAW.
@@ -28,9 +28,10 @@
 
 | Term | Meaning |
 |---|---|
-| **Sketch** | One idea: a single loop (1–32 bars) with tempo, key, meter and up to 4 tracks. |
+| **Sketch** | One idea: a single loop (1–32 bars) with tempo, key, meter and up to 6 tracks. |
 | **Sketchbook** | All saved sketches (stored in the browser). |
-| **Chord track** | A track whose content is a chord progression typed as text. Max 1 per sketch. |
+| **Chord track** | A track whose content is a chord progression stored as text, typed or built with the chord picker. Max 1 per sketch. |
+| **Chord picker** | Click-to-build chord entry under the chord text: root + quality, an optional bass note, and the key's in-key chords. It edits the text (D-022). |
 | **Note track** | A track edited in the piano roll (melody, bass, counter-line). |
 | **Melody maker** | The piano roll plus melody helpers (scale highlight, chord-tone guides, scale snap). |
 | **Bake** | Turn a chord track's generated notes into an editable note track. |
@@ -40,9 +41,11 @@
 ### In v1
 
 - **Sketch:** one loop, 1–32 bars (default 4), BPM 40–240 (default 100), 4/4 or 3/4, key (12 tonics × major/minor).
-- **Tracks:** up to 4. The default sketch has **Chords** (text, *keys*), **Melody** (piano roll, *pluck*) and **Bass** (piano roll, *bass*).
+- **Tracks:** up to 6. The default sketch has **Chords** (text, *keys*), **Melody** (piano roll, *pluck*) and **Bass** (piano roll, *bass*).
 - **Chord track:** text progression → voiced chords with smooth voice leading; invalid tokens are underlined inline
   and played as rests. Chords are letter names (`Am7`, `F#`), never key-relative; changing the key doesn't change them. Grammar: [`specs/chord-text.md`](specs/chord-text.md).
+- **Chord picker:** a click-to-build alternative to typing (D-022). Pick a root and a quality, or one of the key's in-key chords → it is appended to the text and auditioned;
+  with a chord block selected it replaces that chord, and <kbd>⌫</kbd> removes it. It only edits the text, so undo, Bake and export work unchanged.
 - **Piano roll:** draw, move, resize, delete, select, duplicate and transpose notes; snap 1/4, 1/8, 1/16 or 1/8T; click to hear a note; playhead.
 - **Transport:** play/stop (always loops), BPM, loop length, meter, key, metronome.
 - **Track controls:** instrument preset, volume, mute, solo, rename, add/remove.
@@ -68,7 +71,7 @@ New feature ideas go into the backlog in [`PLAN.md`](PLAN.md#backlog-phase-3), n
 | # | Flow | Pass when |
 |---|---|---|
 | F1 | **Instant sketch** | Open the app → the last sketch (or a new default sketch) is shown → <kbd>Space</kbd> plays the `C Am F G` loop within 10 s of page load. |
-| F2 | **Chords by text** | Focus the chord lane (<kbd>C</kbd>), type `\| Dm7 G7 \| Cmaj7 \|` while playing → the sound follows within one bar, without stopping. Bad tokens are underlined. |
+| F2 | **Chords by text or click** | Focus the chord lane (<kbd>C</kbd>), type `\| Dm7 G7 \| Cmaj7 \|` while playing → the sound follows within one bar, without stopping. Bad tokens are underlined. Or click a root and quality (or an in-key chord) in the chord picker → it is appended to the text, heard at once, and undoable. |
 | F3 | **Melody** | Select Melody (<kbd>2</kbd>) → click in the piano roll to add notes, drag to move or resize → heard on the next loop. In-key rows are highlighted; undo/redo works per gesture. |
 | F4 | **Keep** | Close the tab and reopen → the sketch is exactly as left. The sketchbook lists every sketch, newest first. |
 | F5 | **Graduate** | Export MIDI → the file opens in Ableton or Logic at the right tempo, with one track per sketch track and the chords as notes. |
@@ -92,6 +95,7 @@ New feature ideas go into the backlog in [`PLAN.md`](PLAN.md#backlog-phase-3), n
 ```
 
 - The **chord lane is always visible**: it is the harmonic context for everything else.
+- The **chord picker** sits under the chord text input (roots, qualities, in-key chords) and can be hidden to keep the lane compact. Stream A proposes its toggle shortcut.
 - The **piano roll shows the selected note track**. The chord lane and piano roll share one horizontal zoom and scroll, so bars line up.
 - Visual direction: dark, compact and calm, like a hardware groovebox rather than a full DAW. No modal dialogs on the main path.
 
@@ -109,7 +113,7 @@ New feature ideas go into the backlog in [`PLAN.md`](PLAN.md#backlog-phase-3), n
 | Key | Action | Key | Action |
 |---|---|---|---|
 | <kbd>Space</kbd> | Play / stop | <kbd>Ctrl/⌘ Z</kbd>, <kbd>⇧ Ctrl/⌘ Z</kbd> | Undo, redo |
-| <kbd>1</kbd>–<kbd>4</kbd> | Select track | <kbd>C</kbd> | Focus chord text |
+| <kbd>1</kbd>–<kbd>6</kbd> | Select track | <kbd>C</kbd> | Focus chord text |
 | <kbd>M</kbd> / <kbd>S</kbd> | Mute / solo selected track | <kbd>K</kbd> | Metronome on/off |
 | <kbd>Del</kbd> / <kbd>⌫</kbd> | Delete selected notes | <kbd>Ctrl/⌘ D</kbd> | Duplicate selection |
 | <kbd>↑</kbd><kbd>↓</kbd> / <kbd>⇧↑</kbd><kbd>⇧↓</kbd> | Transpose a semitone / an octave | <kbd>←</kbd><kbd>→</kbd> | Nudge by the snap value |
