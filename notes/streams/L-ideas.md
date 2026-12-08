@@ -1,5 +1,5 @@
 # Stream L: Ideas
-Branch: ws/l-ideas · Started: 2026-12-08 · Status: not started
+Branch: ws/l-ideas · Started: 2026-12-08 · Status: in progress
 
 Full scope, ownership and the cross-stream rule: docs/PLAN.md § Phase 3. Tick the boxes below as you go.
 

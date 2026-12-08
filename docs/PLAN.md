@@ -19,9 +19,9 @@ A **hub** session on `main` merges streams and keeps the shared notes.
 | 2 | **G Live input** (keyboard, MIDI, record) | `ws/g-input` | merged to the hub branch (2026-12-08) |
 | 2 | **H Harmony helpers** (patterns, auto-bass, suggestions) | `ws/h-harmony` | merged to the hub branch (2026-12-08) |
 | 2 | **I Melody helpers** (ghosts, scale snap, tools) | `ws/i-melody` | merged to the hub branch (2026-12-08) |
-| 3 | **J Quick capture** (tap tempo, sketch switcher, metronome state, shell leftovers) | `ws/j-quick` | not started |
-| 3 | **K Velocity** (velocity lane, roll leftovers) | `ws/k-velocity` | not started |
-| 3 | **L Ideas** (random idea generator, chord picker default, chord-text undo) | `ws/l-ideas` | not started |
+| 3 | **J Quick capture** (tap tempo, sketch switcher, metronome state, shell leftovers) | `ws/j-quick` | in progress (session_01XCp9Lp2vaVDZUpKjA9NSY5) |
+| 3 | **K Velocity** (velocity lane, roll leftovers) | `ws/k-velocity` | in progress (session_01XCp9LoEfjokRgG9pzei68t) |
+| 3 | **L Ideas** (random idea generator, chord picker default, chord-text undo) | `ws/l-ideas` | in progress (session_01XCp9Lnmc4deTDP2mEn6etN) |
 
 Statuses: `not started` → `in progress` → `ready to merge` → `merged`, or `blocked on X`.
 
