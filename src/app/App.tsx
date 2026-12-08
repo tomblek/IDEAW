@@ -2,21 +2,24 @@
 import { ChordLane } from '@/ui/chords';
 import { PianoRoll } from '@/ui/pianoroll';
 import { AppLayout, RecordButton, type RecordSource, TransportBar } from '@/ui/shell';
-import { SketchbookPanel } from '@/ui/sketchbook';
+import { QuickSwitcher, SketchbookPanel } from '@/ui/sketchbook';
 import { TrackList } from '@/ui/tracks';
 
 export function App({ record }: { record: RecordSource }) {
   return (
-    <AppLayout
-      transport={
-        <TransportBar>
-          <RecordButton source={record} />
-        </TransportBar>
-      }
-      tracks={<TrackList />}
-      sketchbook={<SketchbookPanel />}
-      chordLane={<ChordLane />}
-      pianoRoll={<PianoRoll />}
-    />
+    <>
+      <AppLayout
+        transport={
+          <TransportBar>
+            <RecordButton source={record} />
+          </TransportBar>
+        }
+        tracks={<TrackList />}
+        sketchbook={<SketchbookPanel />}
+        chordLane={<ChordLane />}
+        pianoRoll={<PianoRoll />}
+      />
+      <QuickSwitcher />
+    </>
   );
 }

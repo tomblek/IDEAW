@@ -1,6 +1,13 @@
 // Export menu (stream F): MIDI, WAV (1/2/4 loops), chord text to the clipboard. Opens with Ctrl/⌘ E.
 import { useEffect, useRef, useState } from 'react';
-import { copyChordText, downloadMidi, downloadWav, WAV_LOOP_OPTIONS } from '@/io';
+import {
+  copyChordText,
+  copyText,
+  downloadMidi,
+  downloadWav,
+  shareUrl,
+  WAV_LOOP_OPTIONS,
+} from '@/io';
 import { useApp } from '@/store';
 import { Button, useEngine, useShortcut } from '@/ui/common';
 import styles from './ExportMenu.module.css';
@@ -108,6 +115,19 @@ export function ExportMenu() {
             }
           >
             Copy chord text
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={styles.item}
+            data-testid="export-share"
+            onClick={() =>
+              void run('Making link…', 'Share link copied', async () =>
+                copyText(await shareUrl(getSketch(), location.href)),
+              )
+            }
+          >
+            Copy share link <span className={styles.hint}>the whole sketch, in the URL</span>
           </button>
           <div
             className={styles.status}

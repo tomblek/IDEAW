@@ -1,4 +1,5 @@
 export { BASS_STYLES, type BassStyle, generateBass, loopNotes } from './bass';
+export { generateIdea, type Idea, type IdeaShape } from './idea';
 export { parseProgression, placeholders } from './parser';
 export { renderChordTrack } from './render';
 export { pitchClassName, pitchName, scalePitchClasses } from './scales';

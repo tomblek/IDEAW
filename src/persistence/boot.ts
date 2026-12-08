@@ -7,7 +7,12 @@ import { createSketchbookService, type SketchbookService } from './service';
 import { sketchbook } from './sketchbook';
 
 /** Unsaved tab-close copy → last-opened sketch → the M0 localStorage sketch (imported once) → the newest one → a fresh default. */
-export async function loadInitialSketch(book: typeof sketchbook = sketchbook): Promise<Sketch> {
+export async function loadInitialSketch(
+  book: typeof sketchbook = sketchbook,
+  shared?: Sketch,
+): Promise<Sketch> {
+  // A share link (Phase 3) opens its own copy, ahead of everything stored.
+  if (shared) return shared;
   try {
     // A sketch saved synchronously while the tab was closing beats a slower IndexedDB write that never finished.
     const pending = readPending();
@@ -45,8 +50,9 @@ export async function bootSketchbook(
   store: Pick<SketchStore, 'subscribe'> & {
     getState(): { sketch: Sketch; actions: { loadSketch(s: Sketch): void } };
   },
+  shared?: Sketch,
 ): Promise<{ autosave: Autosave; service: SketchbookService }> {
-  const sketch = await loadInitialSketch();
+  const sketch = await loadInitialSketch(sketchbook, shared);
   store.getState().actions.loadSketch(sketch);
   const autosave = createAutosave(store);
   try {

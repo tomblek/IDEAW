@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { LIMITS } from '@/model';
 import { useApp } from '@/store';
 import { pitchClassName } from '@/theory';
@@ -17,8 +17,10 @@ import {
   useShortcut,
 } from '@/ui/common';
 import { ExportMenu } from './ExportMenu';
+import { IdeaButton } from './IdeaButton';
 import { togglePlayback } from './playback';
 import styles from './TransportBar.module.css';
+import { pushTap, tapTempo } from './tapTempo';
 
 const TONICS = Array.from({ length: 12 }, (_, pc) => ({ value: pc, label: pitchClassName(pc) }));
 const MODES = [
@@ -43,10 +45,17 @@ export function TransportBar({ children }: { children?: ReactNode }) {
   const canRedo = useApp((s) => s.canRedo);
   const { setSketchProps, beginGesture, endGesture, undo, redo } = useApp((s) => s.actions);
   const [metronome, setMetronome] = useState(false);
+  const taps = useRef<number[]>([]);
 
   useEffect(() => engine.setMetronome(metronome), [engine, metronome]);
   useShortcut('space', () => void togglePlayback(engine));
   useShortcut('k', () => setMetronome((on) => !on));
+  const tap = () => {
+    taps.current = pushTap(taps.current, performance.now());
+    const bpm = tapTempo(taps.current);
+    if (bpm !== null) setSketchProps({ bpm });
+  };
+  useShortcut('t', tap);
 
   const playing = state === 'playing';
   return (
@@ -82,6 +91,15 @@ export function TransportBar({ children }: { children?: ReactNode }) {
         onGestureEnd={endGesture}
         testId="bpm"
       />
+      <Button
+        variant="ghost"
+        aria-label="Tap tempo"
+        title="Tap tempo (T), tap in time"
+        data-testid="tap-tempo"
+        onClick={tap}
+      >
+        Tap
+      </Button>
       <div className={styles.selectCell}>
         <span className={styles.caption}>Meter</span>
         <Select
@@ -132,6 +150,7 @@ export function TransportBar({ children }: { children?: ReactNode }) {
         <MetronomeIcon />
         Click
       </Button>
+      <IdeaButton />
       {children}
       <span className={styles.spacer} />
       <ExportMenu />

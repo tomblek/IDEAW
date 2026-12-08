@@ -287,12 +287,20 @@ Owns `src/ui/pianoroll/**`. Size: M.
 
 ---
 
-## Backlog (phase 3, unordered; promote to a stream when wanted)
+## Phase 3: faster ideas (backlog, status as of 2026-12-08, see D-047..D-049)
 
-Drum track (a step grid; needs a contract change: a new `kind: 'drums'`) · sampled piano preset · swing and humanize ·
-A/B variations inside one sketch · share via URL (compressed sketch in the hash) · PWA install and offline ·
-tap tempo · velocity lane · "random idea" generator (progression + motif in a key) · touch-friendly layout ·
-recent-sketch quick switcher (<kbd>Ctrl/⌘ K</kbd>).
+- [x] Share via URL (compressed sketch in the hash; opening it adds a copy). `io/share.ts`.
+- [x] PWA install and offline (manifest, network-first shell cache in production). `public/sw.js`.
+- [x] Git page: GitHub Pages from `main` (`.github/workflows/pages.yml`). Needs Settings → Pages → GitHub Actions.
+- [x] Tap tempo (<kbd>T</kbd>).
+- [x] "Random idea" generator (<kbd>Shift</kbd>+<kbd>I</kbd>): progression and motif in the key, one undo step.
+- [x] Recent-sketch quick switcher (<kbd>Ctrl/⌘ K</kbd>).
+- [ ] Drum track: needs a `contract:` change (a new `kind: 'drums'`). Waiting for the user's yes.
+- [ ] A/B variations inside one sketch: a model change (contract). Waiting for the user's yes.
+- [ ] Swing and humanize: changes the sound. Needs a listening check first.
+- [ ] Sampled piano preset: needs audio assets. Not started.
+- [ ] Velocity lane: not started.
+- [ ] Touch-friendly layout: not started.
 
 ## Listening checklist (run at every milestone with the real engine)
 

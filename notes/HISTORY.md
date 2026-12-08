@@ -70,3 +70,8 @@ Branches `ws/e-sketchbook`, `ws/f-export`, `ws/g-input`, `ws/h-harmony`, `ws/i-m
 ## 2026-12-08: Phase 2 landed on `main`
 User said "No checks at this time. Fast fwd": the listening checks were skipped (still owed, NEXT item 1) and `main` was fast-forwarded from 35b6a48 to the hub branch `claude/fervent-keller-15euks` (28 commits: F, H, G, I, E, their `contract:` commits and notes).
 Last verified on the hub branch before landing: check green (340 unit tests), build ok, e2e 44 green.
+
+## 2026-12-08: Phase 3 (partly) and the git page
+User said "Fast fwd phase 3 and build the git page". Read as: build the backlog items that need no contract change, and publish the built app to GitHub Pages (confirmed by the user).
+Built: tap tempo, random idea, quick switcher, share link, PWA offline shell, GitHub Pages workflow. Tests: `pnpm check` green (357 unit tests, 10 pre-existing warnings), e2e 47 green (3 new in `tests/e2e/phase3.spec.ts`), production build ok at `/` and at `/IDEAW/`.
+Not built, waiting for a yes: drum track and A/B variations (contract changes), swing/humanize (sound change). Not started: velocity lane, touch layout, sampled piano. D-047..D-049.

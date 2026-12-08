@@ -353,3 +353,22 @@ Why: no tombstones in storage.
 ## D-046 · 2026-12-08 · Opening a sketch clears the undo history
 Status: active
 Decision: (stream E) opening goes through `loadSketch`, which resets history; history is per session, not per sketch. Renaming the open sketch is one undo step; renaming another one writes straight to storage.
+
+## D-047 · 2026-12-08 · The "git page" is GitHub Pages, built from `main`; the app is an installable offline shell
+Status: active
+Decision: `.github/workflows/pages.yml` runs `pnpm build` with `BASE_PATH=/<repo>/` and publishes `dist/` to GitHub Pages on every push to `main`. `vite.config.ts` reads `BASE_PATH` (default `/`). `public/manifest.webmanifest` makes the app installable; `public/sw.js` is a network-first cache for the app's own files, registered only in production builds (`src/app/pwa.ts`).
+Why: one static build, no server (D-002). Network first, so a new deploy is picked up; the cache answers only when offline.
+Rejected: a separate docs site (the app itself is the page); Workbox or another dependency (a 40-line worker is enough); caching the network-first way round, which would serve stale builds.
+Setup owed by the user: repo Settings → Pages → Source: "GitHub Actions". The page goes live on the first push to `main`.
+
+## D-048 · 2026-12-08 · A share link carries the whole sketch in the URL hash; opening it adds a copy
+Status: active
+Decision: "Copy share link" (Export menu) writes `#s=<base64url(deflate-raw(JSON))>` into the current URL. `src/io/share.ts` encodes and decodes with the browser's `CompressionStream`. On boot, `main.tsx` reads the hash, clears it from the address bar, and opens the sketch as a new copy with a fresh id (D-044 again: an import never overwrites).
+Why: no server and no account (principle 5 and D-002), and a link is a full backup. A sketch is a few KB compressed.
+Rejected: a hosted sketch store (needs a backend); a fragment with raw JSON (too long for chat apps); opening the link over the user's current sketch (could lose work).
+
+## D-049 · 2026-12-08 · Phase 3 scope: five backlog items built, four deferred to the user
+Status: active
+Decision: built: tap tempo (<kbd>T</kbd>, a Tap button), random idea (<kbd>Shift</kbd>+<kbd>I</kbd>: a bar-form progression and a two-notes-per-bar motif in the key, one undo step), quick switcher (<kbd>Ctrl/⌘ K</kbd>, filter by name, Enter opens), share link, and the git page with the offline shell. Deferred, each needing the user's yes first: drum track and A/B variations (both change `model/types.ts`, a `contract:` change under D-013), swing/humanize (changes the sound, needs a listening check), sampled piano (new audio assets). Velocity lane and touch layout are not started.
+Why: "fast fwd" asked for speed, but CLAUDE.md asks for a stop before contract changes. The built items touch no contract and no sound path.
+Rejected: building the contract changes anyway (it would make the user review a contract they had not seen).

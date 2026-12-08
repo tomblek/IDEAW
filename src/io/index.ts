@@ -6,6 +6,7 @@ import { encodeWav, wavFileName } from './wav';
 
 export { copyText, downloadBlob } from './download';
 export { exportMidi, GM_PROGRAM, midiFileName, safeFileName, sketchToMidi } from './midi';
+export { readSharedSketch, shareUrl } from './share';
 export { encodeWav, type PcmSource, wavFileName } from './wav';
 
 export const WAV_LOOP_OPTIONS = [1, 2, 4] as const;
