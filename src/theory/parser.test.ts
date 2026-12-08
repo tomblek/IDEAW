@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PPQ } from '@/model';
-import { parseProgression } from './index';
+import { parseProgression, placeholders } from './index';
 
 /** `Symbol@startBeat+lengthBeats`, the notation of spec §7. */
 function summarize(text: string, beatsPerBar: 3 | 4 = 4) {
@@ -117,5 +117,19 @@ describe('tokens and timing', () => {
     ]) {
       expect(() => parseProgression(text, { beatsPerBar: 3 })).not.toThrow();
     }
+  });
+});
+
+describe('placeholders (`?`, stream H)', () => {
+  it('a `?` slot is a rest with no error and is listed by placeholders()', () => {
+    const text = 'C ? G // ? not this one';
+    const p = parseProgression(text, { beatsPerBar: 4 });
+    expect(p.errors).toEqual([]);
+    expect(p.events.map((e) => e.symbol)).toEqual(['C', 'G']);
+    expect(p.events.map((e) => e.start)).toEqual([0, 2 * 1920]);
+    expect(placeholders(text)).toEqual([[2, 3]]);
+  });
+  it('`?` inside a longer token is not a placeholder', () => {
+    expect(placeholders('C? ?')).toEqual([[3, 4]]);
   });
 });

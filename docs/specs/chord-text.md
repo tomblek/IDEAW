@@ -106,6 +106,16 @@ Deterministic: the same input always gives the same notes.
    - `arp-up`: upper voices ascending in 1/8 notes, cycling until the event ends
    - `pulse-8`: the whole upper chord re-struck every 1/8, each 1/8 long
 
+   *Clarifications (stream H):* the last 1/8 is cut at the event end; `arp-up` plays the upper voices sorted
+   ascending and cycles through them (one voice per 1/8); voicing (which pitches) is the same as `block`.
+7. **Auto-bass** (`generateBass(progression, style)`): notes for a note track, the root (slash bass if any) in the window
+   [E2, D#3], velocity 95, one pass over the progression (the caller loop-fills with `loopNotes`).
+   `root-whole`: one note per chord event, the full event. `root-8ths`: the root every 1/8. `root-fifth`: root and the
+   fifth above it (+7) alternating every beat, starting on the root. Notes are cut at the event end; rests leave gaps.
+8. **Suggestions** (`suggestNext(prevEvent, key)`): a `?` slot (a rest that is not an error) offers 3 diatonic triads
+   chosen by the previous chord's scale degree (its root only); at the start or for a root outside the scale: I, vi, IV
+   (i, VI, iv in minor). The table is in `src/theory/suggest.ts` and pinned by tests.
+
 ## 7. Examples (unit-test fixtures)
 
 Notation: `Symbol@startBeat+lengthBeats`. 4/4 unless noted.

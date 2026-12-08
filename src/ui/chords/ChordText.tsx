@@ -8,6 +8,8 @@ interface Props {
   /** Character range of the selected chord block, highlighted in the text. */
   selected: readonly [number, number] | null;
   onChange(text: string): void;
+  /** The caret position, reported on every move (the lane uses it to find the `?` slot being edited). */
+  onCaret?(pos: number): void;
   inputRef: RefObject<HTMLTextAreaElement | null>;
 }
 
@@ -29,7 +31,7 @@ function segments(text: string, errors: ParseError[], selected: Props['selected'
  * A textarea with a same-font mirror behind it. The mirror draws the wavy error underlines and the
  * selected-chord highlight; hovering an error shows its message as the textarea's tooltip.
  */
-export function ChordText({ text, errors, selected, onChange, inputRef }: Props) {
+export function ChordText({ text, errors, selected, onChange, onCaret, inputRef }: Props) {
   const mirror = useRef<HTMLDivElement>(null);
   const rows = Math.min(6, Math.max(1, text.split('\n').length));
 
@@ -82,7 +84,11 @@ export function ChordText({ text, errors, selected, onChange, inputRef }: Props)
         onScroll={(e) => {
           if (mirror.current) mirror.current.scrollTop = e.currentTarget.scrollTop;
         }}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => {
+          onChange(e.target.value);
+          onCaret?.(e.target.selectionStart);
+        }}
+        onSelect={(e) => onCaret?.(e.currentTarget.selectionStart)}
       />
     </div>
   );

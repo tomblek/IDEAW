@@ -1,4 +1,5 @@
 import { type ChordTrack, loopTicks, type Note, PPQ, type Sketch, type Voicing } from '@/model';
+import { loopNotes } from './bass';
 import { parseProgression } from './parser';
 import { voiceProgression } from './voicing';
 
@@ -32,19 +33,10 @@ export function renderChordTrack(track: ChordTrack, sketch: Sketch): Note[] {
   const once = voiceProgression(prog.events, track.voicing);
   const length = loopTicks(sketch);
   const span = prog.bars * PPQ * sketch.beatsPerBar;
-  const notes: Note[] = [];
-  for (let offset = 0; span > 0 && offset < length; offset += span) {
-    for (const n of once) {
-      const start = n.start + offset;
-      if (start >= length) continue;
-      notes.push({
-        ...n,
-        start,
-        duration: Math.min(n.duration, length - start),
-        id: `${track.id}:${notes.length}`,
-      });
-    }
-  }
+  const notes: Note[] = loopNotes(once, span, length).map((n, i) => ({
+    ...n,
+    id: `${track.id}:${i}`,
+  }));
 
   if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
   cache.set(key, notes);
