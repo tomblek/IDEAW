@@ -144,7 +144,7 @@ Branch: ws/<…> · Started: YYYY-MM-DD · Status: in progress | ready to merge 
 - [x] Install all planned runtime deps: `react react-dom zustand immer tone tonal idb-keyval @tonejs/midi nanoid`.
 - [x] Tooling: Biome (lint + format), Vitest (Node env for pure modules, jsdom where needed), Playwright (Chromium, `webServer: pnpm dev`).
 - [x] Scripts: `dev`, `build`, `preview`, `test`, `test:e2e`, `format`, and `check` (= `tsc --noEmit && biome check && vitest run`).
-- [ ] CI: `.github/workflows/ci.yml` runs `pnpm check`, `pnpm build` and the e2e smoke test on push. *(Written; it hasn't run on GitHub yet. Confirm the first run is green.)*
+- [x] CI: `.github/workflows/ci.yml` runs `pnpm check`, `pnpm build` and the e2e smoke test on push. *(Green on GitHub for `main` at d62971b, 2026-12-08.)*
 - [x] `src/model/`: `types.ts` (exactly ARCHITECTURE §4.1), `constants.ts`, `factories.ts` (default sketch per PRODUCT.md), `time.ts`, `ops.ts`, `migrations.ts`, all with tests.
 - [x] `src/theory/`: public API types per §4.2; **naive stub** (free mode, triads, root position at octave 4) using `tonal`; real `scalePitchClasses` and `pitchName`.
 - [x] `src/engine/`: `types.ts` per §4.3; `createFakeEngine()`; a `createToneEngine()` **stub** that plays block notes with one `PolySynth` (enough to hear something).
