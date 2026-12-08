@@ -15,6 +15,8 @@ export interface RollState {
   draw: boolean;
   /** Tint the rows that are chord tones under each chord. */
   ghosts: boolean;
+  /** Show the velocity lane under the notes (off by default, remembered). */
+  velocity: boolean;
   select(ids: Id[]): void;
   toggle(id: Id): void;
   setSnap(snap: GridId): void;
@@ -23,7 +25,17 @@ export interface RollState {
   setScaleSnap(on: boolean): void;
   setDraw(on: boolean): void;
   setGhosts(on: boolean): void;
+  setVelocity(on: boolean): void;
 }
+
+const VELOCITY_KEY = 'ideaw.velocityLane';
+const readVelocity = (): boolean => {
+  try {
+    return localStorage.getItem(VELOCITY_KEY) === 'on';
+  } catch {
+    return false;
+  }
+};
 
 // A tiny external store: `zustand` is reserved for `store/` (tests/architecture.test.ts).
 const listeners = new Set<() => void>();
@@ -40,6 +52,7 @@ state = {
   scaleSnap: false,
   draw: false,
   ghosts: true,
+  velocity: readVelocity(),
   select: (ids) => update({ selection: ids }),
   toggle: (id) =>
     update((s) => ({
@@ -53,6 +66,14 @@ state = {
   setScaleSnap: (scaleSnap) => update({ scaleSnap }),
   setDraw: (draw) => update({ draw }),
   setGhosts: (ghosts) => update({ ghosts }),
+  setVelocity: (velocity) => {
+    try {
+      localStorage.setItem(VELOCITY_KEY, velocity ? 'on' : 'off');
+    } catch {
+      /* private mode: the toggle still works for this session */
+    }
+    update({ velocity });
+  },
 };
 
 const subscribe = (cb: () => void) => {
@@ -75,3 +96,6 @@ export const SNAP_OPTIONS: ReadonlyArray<{ id: GridId; label: string }> = [
   { id: 's', label: '1/16' },
   { id: 'et', label: '1/8T' },
 ];
+
+/** The roll's current snap step in ticks, for recording quantize (wired by `app/`). */
+export const getRollGrid = (): Tick => snapTicks(state.snap);

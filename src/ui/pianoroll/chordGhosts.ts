@@ -32,3 +32,10 @@ export function chordGhosts(events: readonly GhostEvent[], loop: Tick): Ghost[] 
   }
   return out;
 }
+
+/** Ghosts reach this far (semitones) either side of the track's home pitch (C5 melody, C2 bass). */
+export const GHOST_REACH = 12;
+
+/** Tint only the rows near where the track lives, not every octave of the keyboard. */
+export const inGhostRange = (pitch: number, home: number): boolean =>
+  Math.abs(pitch - home) <= GHOST_REACH;

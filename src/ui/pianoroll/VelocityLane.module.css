@@ -1,0 +1,50 @@
+.lane {
+  flex: none;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.svg {
+  display: block;
+  user-select: none;
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.bg {
+  fill: var(--bg);
+}
+
+.guide {
+  stroke: color-mix(in srgb, var(--border) 85%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  pointer-events: none;
+}
+
+.bar {
+  opacity: 0.8;
+}
+.barSelected {
+  opacity: 1;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.barPast {
+  opacity: 0.3;
+}
+
+.gutterBg {
+  fill: var(--panel);
+}
+.label {
+  fill: var(--text-dim);
+  font: 600 10px var(--font-ui);
+  pointer-events: none;
+}
+.pastLoop {
+  fill: black;
+  opacity: 0.35;
+  pointer-events: none;
+}
