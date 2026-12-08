@@ -236,3 +236,24 @@ The hub does not rely on it: right after launching streams it schedules its own 
 Why: in Phase 1 a clean finish notified nobody, the hub went idle, and the user had to ask "is it done?" half an hour after the streams finished (about 7 minutes).
 The one thing only a person must do is land on `main` and run the listening checks.
 Rejected: the hub waiting to be told (that makes the user the scheduler); relying on child messages alone (they can be missed).
+
+## D-029 · 2026-12-08 · `ui/shell` may import `io`: the Export menu is the one UI edge into it
+Status: active
+Decision: (stream F) the Export menu lives in `ui/shell/ExportMenu.tsx`, mounted in the transport bar, and calls `io` (`downloadMidi`, `downloadWav`, `copyChordText`) directly.
+`docs/ARCHITECTURE.md` §3 and `tests/architecture.test.ts` allow exactly that edge. Landed as an isolated `contract:` commit.
+Why: it is the only UI that triggers file output, and D-020 forbids routing through another feature.
+Rejected: passing callbacks down from `App.tsx` (a contract-file change per feature); putting the menu in `app/`.
+
+## D-030 · 2026-12-08 · WAV bounces schedule absolute seconds in an `OfflineAudioContext`, not a Transport replay
+Status: active
+Decision: (stream F) `engine/offline.ts` builds the schedule with `buildSchedule`/`offTick` (so D-024's early note-offs apply), repeats the loop N times (1, 2 or 4),
+adds a 2 s tail for pad releases and encodes 16-bit/44.1 kHz. It reuses the live instrument factories and master limiter. Headless Chromium renders it with no audio device,
+so e2e checks a real WAV (header, length, non-silence).
+Why: tempo is constant per sketch, so absolute time is simpler, deterministic and faster than real time.
+Rejected: recording the live Transport (real-time, needs an audio device).
+
+## D-031 · 2026-12-08 · MIDI export includes muted tracks; WAV honours mute and solo
+Status: active
+Decision: (stream F) MIDI exports every track, muted or not; notes past the loop are dropped and the last one is cut at the loop end. WAV follows `buildSchedule`.
+Why: a graduated MIDI wants every part; a bounce should be what was heard. Revisit if it surprises.
+Rejected: one rule for both formats.

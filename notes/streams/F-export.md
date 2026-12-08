@@ -1,5 +1,5 @@
 # Stream F: Export (MIDI, WAV, chord text)
-Branch: ws/f-export · Started: 2026-12-08 · Status: ready to merge (needs the `contract:` commit to land first)
+Branch: ws/f-export · Started: 2026-12-08 · Status: merged (2026-12-08; proposed decisions are D-029..D-031)
 
 ## Checklist
 - [x] MIDI: one track per sketch track (chord tracks baked with `renderChordTrack`), tempo and meter meta events, track names, GM program hints; file `<sketch name>.mid`.

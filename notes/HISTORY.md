@@ -48,3 +48,9 @@ Wrap-up (same day): proposed decisions numbered D-023…D-027 in docs/DECISION-L
 finished cleanly and sat idle until the user asked). PLAN.md status board and Phase 1 checklists ticked; the kickoff prompt now ends with a `READY TO MERGE`/`BLOCKED`
 report sent to `@parent`. Stream A's session did later send a message to the hub, so child→hub `send_message` works. Landed on `main` as a fast-forward.
 Not done: the listening checklist (needs a person), Shift+C picker shortcut, empty default melody/bass (see NEXT).
+
+## 2026-12-08: Phase 2 kicked off (all five streams at once)
+User asked for a working product ASAP with no review, so E, F, G, H and I all launched in parallel from `main` (35b6a48) instead of the planned two-then-three.
+Branches `ws/e-sketchbook`, `ws/f-export`, `ws/g-input`, `ws/h-harmony`, `ws/i-melody`; a `send_later` check-in every 5 minutes; the hub integrates on its own on `claude/fervent-keller-15euks`.
+- F Export finished first (about 4 minutes), with a `contract:` commit (`ui/shell` may import `io`). Integrated on scratch branch `integ/phase2`: check green (214 unit tests), e2e 31 green, build ok, Export menu looked at in a screenshot.
+  Cosmetic only: the menu's "WAV file" label wraps to two lines. D-029..D-031.
