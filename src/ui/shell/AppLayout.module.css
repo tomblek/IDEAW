@@ -1,15 +1,17 @@
 .layout {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  grid-template-rows: 44px 1fr;
+  grid-template-columns: 252px 1fr;
+  grid-template-rows: 56px 1fr;
   grid-template-areas:
     "transport transport"
     "side main";
   height: 100%;
+  min-width: 960px;
 }
 
 .transport {
   grid-area: transport;
+  min-width: 0;
 }
 
 .side {
@@ -19,6 +21,7 @@
   min-height: 0;
   overflow: auto;
   border-right: 1px solid var(--border);
+  background: var(--panel);
 }
 
 .main {
@@ -27,4 +30,5 @@
   grid-template-rows: auto 1fr;
   min-width: 0;
   min-height: 0;
+  background: var(--bg);
 }

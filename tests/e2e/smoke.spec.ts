@@ -21,7 +21,7 @@ test('F1: the app loads with every region and the default sketch', async ({ page
   }
   await expect(page.getByTestId('sketch-name')).toHaveText(/^Sketch \d\d-\d\d \d\d:\d\d$/);
   await expect(page.getByTestId('chord-input')).toHaveValue('C Am F G');
-  await expect(page.getByTestId('track-list').getByRole('button')).toHaveCount(3);
+  await expect(page.getByTestId(/^track-\d$/)).toHaveCount(3);
   // Melody is selected, so the piano roll shows it.
   await expect(page.getByTestId('piano-roll')).toContainText('Melody');
 });

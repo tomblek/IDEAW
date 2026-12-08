@@ -42,13 +42,13 @@ export interface AppState {
     addNotes(trackId: Id, notes: Omit<Note, 'id'>[]): Id[];
     updateNotes(trackId: Id, changes: Array<Pick<Note, 'id'> & Partial<Omit<Note, 'id'>>>): void;
     deleteNotes(trackId: Id, ids: Id[]): void;
-    /** Stream D: consecutive edits within 1 s will coalesce into one undo step. */
+    /** Consecutive edits within 1 s coalesce into one undo step. */
     setChordText(trackId: Id, text: string): void;
     /** A new note track holding the rendered chord notes; returns its id, or null at a limit. */
     bakeChordTrack(trackId: Id): Id | null;
     undo(): void;
     redo(): void;
-    /** Stream D: a drag is one undo step. No-ops until then. */
+    /** A drag is one undo step. */
     beginGesture(): void;
     endGesture(): void;
     setView(p: Partial<AppState['view']>): void;
@@ -66,10 +66,10 @@ export function createAppStore(initial: Sketch = createDefaultSketch()) {
     subscribeWithSelector((set, get) => {
       const flags = () => ({ canUndo: history.canUndo(), canRedo: history.canRedo() });
       /** Apply a document change: one history entry, a fresh `updatedAt`. No-op ops change nothing. */
-      const commit = (next: Sketch, extra: Partial<AppState> = {}) => {
+      const commit = (next: Sketch, extra: Partial<AppState> = {}, coalesce?: string) => {
         const cur = get().sketch;
         if (next === cur) return;
-        history.push(cur);
+        history.push(cur, { coalesce });
         set({ sketch: { ...next, updatedAt: Date.now() }, ...extra, ...flags() });
       };
       /** After undo/redo or a removal, the selection may point at a track that no longer exists. */
@@ -115,7 +115,9 @@ export function createAppStore(initial: Sketch = createDefaultSketch()) {
           updateNotes: (trackId, changes) =>
             commit(ops.updateNotes(get().sketch, trackId, changes)),
           deleteNotes: (trackId, ids) => commit(ops.deleteNotes(get().sketch, trackId, ids)),
-          setChordText: (trackId, text) => commit(ops.setChordText(get().sketch, trackId, text)),
+          // D-007: typing in the chord text coalesces per track (1 s) into one undo step
+          setChordText: (trackId, text) =>
+            commit(ops.setChordText(get().sketch, trackId, text), {}, `chords:${trackId}`),
           bakeChordTrack(trackId) {
             const { sketch } = get();
             const source = sketch.tracks.find((t) => t.id === trackId);
@@ -146,8 +148,8 @@ export function createAppStore(initial: Sketch = createDefaultSketch()) {
                 ...flags(),
               });
           },
-          beginGesture() {},
-          endGesture() {},
+          beginGesture: () => history.beginGesture(),
+          endGesture: () => history.endGesture(),
           setView: (p) => set({ view: { ...get().view, ...p } }),
         },
       };
