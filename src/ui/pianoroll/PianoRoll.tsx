@@ -1,8 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type GridId, LIMITS, loopTicks, type Note, type NoteTrack, PPQ } from '@/model';
+import { type GridId, LIMITS, loopTicks, type Note, type NoteTrack, PPQ, type Tick } from '@/model';
 import { useApp } from '@/store';
-import { pitchName, scalePitchClasses } from '@/theory';
-import { useEngine, useEngineState } from '@/ui/common';
+import { parseProgression, pitchName, scalePitchClasses } from '@/theory';
+import { Button, useEngine, useEngineState } from '@/ui/common';
+import { chordGhosts } from './chordGhosts';
 import {
   defaultCenterPitch,
   GUTTER_W,
@@ -23,6 +24,17 @@ import {
   xToTick,
   yToPitch,
 } from './geometry';
+import {
+  invertAroundFirst,
+  LENGTH_PRESETS,
+  type NoteChange,
+  repeatToFill,
+  reverseNotes,
+  scaleDurations,
+  snapMoveToScale,
+  snapToScale,
+  transposeByScale,
+} from './melodyTools';
 import styles from './PianoRoll.module.css';
 import { SNAP_OPTIONS, snapTicks, useRoll } from './viewState';
 
@@ -35,13 +47,21 @@ const DRAG_THRESHOLD_PX = 3;
 const ZOOM_MIN = 12;
 const ZOOM_MAX = 160;
 
+interface PaintCell {
+  start: Tick;
+  pitch: number;
+  duration: Tick;
+}
+
 type Preview =
+  | { kind: 'paint'; cells: PaintCell[] }
   | { kind: 'move'; ids: ReadonlySet<string>; dTick: number; dPitch: number }
   | { kind: 'resize'; ids: ReadonlySet<string>; dDur: number }
   | { kind: 'band'; x0: number; y0: number; x1: number; y1: number };
 
 /** What the pointer is doing between pointerdown and pointerup (a ref: no re-render per event). */
 type Session =
+  | { kind: 'paint'; len: Tick; last: Tick; cells: PaintCell[] }
   | {
       kind: 'move' | 'resize';
       origin: { x: number; y: number };
@@ -82,8 +102,13 @@ function Roll({ track }: { track: NoteTrack }) {
   const lengthBars = useApp((s) => s.sketch.lengthBars);
   const key = useApp((s) => s.sketch.key);
   const loop = loopTicks({ beatsPerBar, lengthBars });
-  const { snap, selection } = useRoll();
+  const { snap, selection, scaleSnap, draw, ghosts: showGhosts, lastLength } = useRoll();
   const grid = snapTicks(snap);
+  const inKey = useMemo(() => new Set(scalePitchClasses(key)), [key]);
+  const chordText = useApp((s) => {
+    const t = s.sketch.tracks.find((x) => x.kind === 'chords');
+    return t?.kind === 'chords' ? t.text : null;
+  });
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -93,8 +118,8 @@ function Roll({ track }: { track: NoteTrack }) {
   const [width, setWidth] = useState(800);
 
   // Latest values for event handlers, so they never close over stale notes or view.
-  const live = useRef({ notes: track.notes, view, grid, loop });
-  live.current = { notes: track.notes, view, grid, loop };
+  const live = useRef({ notes: track.notes, view, grid, loop, scaleSnap, draw, scale: inKey });
+  live.current = { notes: track.notes, view, grid, loop, scaleSnap, draw, scale: inKey };
 
   const selected = useMemo(() => {
     const ids = new Set(track.notes.map((n) => n.id));
@@ -103,7 +128,6 @@ function Roll({ track }: { track: NoteTrack }) {
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
 
-  const inKey = useMemo(() => new Set(scalePitchClasses(key)), [key]);
   const tonic = key.tonic;
 
   // Fresh selection per track; vertical scroll remembered per track (melody ≈ C5, bass ≈ C2).
@@ -172,16 +196,29 @@ function Roll({ track }: { track: NoteTrack }) {
     return () => cancelAnimationFrame(raf);
   }, [engine, engineState]);
 
-  // Alt+1..4 pick the snap from anywhere except a text box (PRODUCT.md shortcuts).
+  // Alt+1..4 pick the snap; Alt+S / Alt+D / Alt+G toggle scale snap, draw mode and chord ghosts.
+  // From anywhere except a text box.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target as HTMLElement | null;
       if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      const roll = useRoll.getState();
+      const toggle: Record<string, () => void> = {
+        KeyS: () => roll.setScaleSnap(!roll.scaleSnap),
+        KeyD: () => roll.setDraw(!roll.draw),
+        KeyG: () => roll.setGhosts(!roll.ghosts),
+      };
+      const run = toggle[e.code];
+      if (run) {
+        e.preventDefault();
+        run();
+        return;
+      }
       const opt = SNAP_OPTIONS[Number(e.code.replace('Digit', '')) - 1];
       if (!opt) return;
       e.preventDefault();
-      useRoll.getState().setSnap(opt.id);
+      roll.setSnap(opt.id);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -191,6 +228,31 @@ function Roll({ track }: { track: NoteTrack }) {
     (pitch: number) => engine.previewNote(track.id, pitch, PPQ / 2),
     [engine, track.id],
   );
+
+  /** The pitch a pointer row means, pulled into key when scale snap is on. */
+  const pitchFor = (pitch: number) =>
+    live.current.scaleSnap ? snapToScale(pitch, live.current.scale) : pitch;
+
+  /** Draw mode: paint every free snap step the pointer has crossed since the last painted cell. */
+  const paintTo = (s: Extract<Session, { kind: 'paint' }>, p: { x: number; y: number }) => {
+    const { view: v, grid: g, loop: l } = live.current;
+    const target = snapFloor(xToTick(p.x, v), g);
+    const dir = target >= s.last ? 1 : -1;
+    const pitch = pitchFor(yToPitch(p.y));
+    let added = false;
+    for (let t = s.last; dir * t <= dir * target; t += dir * Math.max(g, 1)) {
+      const start = snapFloor(t, g);
+      if (start < 0 || start >= l) continue;
+      if (s.cells.some((c) => start < c.start + s.len && c.start < start + s.len)) continue;
+      s.cells.push({ start, pitch, duration: Math.min(s.len, l - start) });
+      added = true;
+    }
+    s.last = target;
+    if (added) {
+      audition(pitch);
+      setPreview({ kind: 'paint', cells: [...s.cells] });
+    }
+  };
 
   /** Pointer position in timeline x (0 = left of the note area) and row y. */
   const local = (e: { clientX: number; clientY: number }) => {
@@ -230,6 +292,15 @@ function Roll({ track }: { track: NoteTrack }) {
         moved: false,
         lastPitch: anchor.pitch,
       };
+    } else if (live.current.draw) {
+      const s: Extract<Session, { kind: 'paint' }> = {
+        kind: 'paint',
+        len: Math.max(1, useRoll.getState().lastLength ?? live.current.grid),
+        last: snapFloor(xToTick(p.x, v), live.current.grid),
+        cells: [],
+      };
+      session.current = s;
+      paintTo(s, p);
     } else {
       session.current = {
         kind: 'empty',
@@ -245,6 +316,10 @@ function Roll({ track }: { track: NoteTrack }) {
     const s = session.current;
     if (!s) return;
     const p = local(e);
+    if (s.kind === 'paint') {
+      paintTo(s, p);
+      return;
+    }
     const dx = p.x - s.origin.x;
     const dy = p.y - s.origin.y;
     if (!s.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
@@ -255,7 +330,11 @@ function Roll({ track }: { track: NoteTrack }) {
       const inBand = notesInBand(live.current.notes, s.origin, p, v);
       useRoll.getState().select(s.additive ? [...new Set([...s.base, ...inBand])] : inBand);
     } else if (s.kind === 'move') {
-      const { dTick, dPitch } = moveDelta(s.notes, s.anchor, dx, dy, v, g, l);
+      const moved = moveDelta(s.notes, s.anchor, dx, dy, v, g, l);
+      const dTick = moved.dTick;
+      const dPitch = live.current.scaleSnap
+        ? snapMoveToScale(s.notes, s.anchor, moved.dPitch, live.current.scale)
+        : moved.dPitch;
       setPreview({ kind: 'move', ids: new Set(s.notes.map((n) => n.id)), dTick, dPitch });
       if (s.anchor.pitch + dPitch !== s.lastPitch) {
         s.lastPitch = s.anchor.pitch + dPitch;
@@ -279,6 +358,15 @@ function Roll({ track }: { track: NoteTrack }) {
     const sel = useRoll.getState();
     const { grid: g, loop: l } = live.current;
 
+    if (s.kind === 'paint') {
+      if (s.cells.length === 0) return;
+      const ids = actions.addNotes(
+        track.id,
+        s.cells.map((c) => ({ ...c, velocity: 100 })),
+      );
+      sel.select(ids);
+      return;
+    }
     if (s.kind === 'empty') {
       if (s.moved) return; // the band already updated the selection
       const p = local(e);
@@ -287,7 +375,7 @@ function Roll({ track }: { track: NoteTrack }) {
         sel.select([]);
         return;
       }
-      const pitch = yToPitch(p.y);
+      const pitch = pitchFor(yToPitch(p.y));
       const duration = Math.min(sel.lastLength ?? g, l - start);
       const [id] = actions.addNotes(track.id, [{ pitch, start, duration, velocity: 100 }]);
       sel.select(id ? [id] : []);
@@ -328,11 +416,31 @@ function Roll({ track }: { track: NoteTrack }) {
     useRoll.getState().select([]);
   };
 
+  const selNotes = track.notes.filter((n) => selected.has(n.id));
+  const applyChanges = (changes: NoteChange[] | null) => {
+    if (changes) actions.updateNotes(track.id, changes);
+  };
+  const stepScale = (steps: number) => {
+    const changes = transposeByScale(selNotes, steps, inKey);
+    if (!changes) return;
+    actions.updateNotes(track.id, changes);
+    audition(Math.max(...changes.map((c) => c.pitch ?? 0)));
+  };
+  const reverse = () => applyChanges(reverseNotes(selNotes));
+  const invert = () => applyChanges(invertAroundFirst(selNotes, scaleSnap ? inKey : undefined));
+  const durations = (factor: 2 | 0.5) => applyChanges(scaleDurations(selNotes, factor, loop));
+  const fill = () => {
+    const added = repeatToFill(selNotes, loop);
+    if (added.length === 0) return;
+    const ids = actions.addNotes(track.id, added);
+    useRoll.getState().select([...selNotes.map((n) => n.id), ...ids]);
+  };
+
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.target instanceof HTMLElement && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))
       return;
     const mod = e.ctrlKey || e.metaKey;
-    const sel = track.notes.filter((n) => selected.has(n.id));
+    const sel = selNotes;
     const handled = () => {
       e.preventDefault();
       e.stopPropagation();
@@ -345,6 +453,24 @@ function Roll({ track }: { track: NoteTrack }) {
     if (e.key === 'Escape') {
       useRoll.getState().select([]);
       return;
+    }
+    if (e.altKey && !mod) {
+      // Melody tools (matched on the physical key, so Alt-composed characters on a Mac don't matter).
+      const tool: Record<string, () => void> = {
+        ArrowUp: () => stepScale(1),
+        ArrowDown: () => stepScale(-1),
+        KeyR: reverse,
+        KeyI: invert,
+        BracketLeft: () => durations(0.5),
+        BracketRight: () => durations(2),
+        KeyF: fill,
+      };
+      const run = tool[e.code];
+      if (run) {
+        handled();
+        if (sel.length > 0) run();
+        return;
+      }
     }
     if (sel.length === 0) return;
     if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -368,6 +494,10 @@ function Roll({ track }: { track: NoteTrack }) {
       useRoll.getState().select(ids);
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       handled();
+      if (scaleSnap && !e.shiftKey) {
+        stepScale(e.key === 'ArrowUp' ? 1 : -1); // with scale snap on, a step is a scale degree
+        return;
+      }
       const step = (e.shiftKey ? 12 : 1) * (e.key === 'ArrowUp' ? 1 : -1);
       if (sel.some((n) => n.pitch + step < LIMITS.minPitch || n.pitch + step > LIMITS.maxPitch))
         return;
@@ -395,6 +525,36 @@ function Roll({ track }: { track: NoteTrack }) {
   );
   const loopX = tickToX(loop, v);
 
+  const ghostRects = useMemo(() => {
+    if (!showGhosts || chordText === null) return [];
+    const out: Array<{
+      key: string;
+      x: number;
+      y: number;
+      w: number;
+      root: boolean;
+      start: number;
+    }> = [];
+    chordGhosts(parseProgression(chordText, { beatsPerBar }).events, loop).forEach((g, i) => {
+      const x = tickToX(g.start, v);
+      const w = (g.duration / PPQ) * v.pxPerBeat;
+      if (x + w < 0 || x > width) return;
+      for (const p of PITCHES) {
+        const pc = p % 12;
+        if (g.pcs.has(pc))
+          out.push({
+            key: `${i}-${p}`,
+            x,
+            y: pitchToY(p),
+            w,
+            root: g.roots.has(pc),
+            start: g.start,
+          });
+      }
+    });
+    return out;
+  }, [showGhosts, chordText, beatsPerBar, loop, v, width]);
+
   /** Notes as drawn: dragged ones are shown at their preview position without touching the store. */
   const shown = (n: Note) => {
     if (preview?.kind === 'move' && preview.ids.has(n.id))
@@ -407,7 +567,9 @@ function Roll({ track }: { track: NoteTrack }) {
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar}>
-        <h2 className={styles.title}>{track.name}</h2>
+        <h2 className={styles.title} title="click add · drag move · edge resize · Del delete">
+          {track.name}
+        </h2>
         <label className={styles.field}>
           Snap
           <select
@@ -422,9 +584,10 @@ function Roll({ track }: { track: NoteTrack }) {
             ))}
           </select>
         </label>
-        <label className={styles.field}>
+        <label className={styles.field} title="Zoom (Ctrl + wheel)">
           Zoom
           <input
+            className={styles.zoom}
             data-testid="roll-zoom"
             type="range"
             min={ZOOM_MIN}
@@ -433,7 +596,114 @@ function Roll({ track }: { track: NoteTrack }) {
             onChange={(e) => actions.setView({ pxPerBeat: Number(e.target.value) })}
           />
         </label>
-        <span className={styles.hint}>click add · drag move · edge resize · Del delete</span>
+        <span className={styles.sep} />
+        <Button
+          pressed={scaleSnap}
+          onClick={() => useRoll.getState().setScaleSnap(!scaleSnap)}
+          title="Snap new and moved notes to the key (Alt S)"
+          data-testid="roll-scale-snap"
+        >
+          Scale
+        </Button>
+        <Button
+          pressed={draw}
+          onClick={() => useRoll.getState().setDraw(!draw)}
+          title="Draw mode: drag on empty space to paint notes (Alt D)"
+          data-testid="roll-draw"
+        >
+          Draw
+        </Button>
+        <Button
+          pressed={showGhosts}
+          onClick={() => useRoll.getState().setGhosts(!showGhosts)}
+          title="Tint the chord tones under each chord (Alt G)"
+          data-testid="roll-ghosts"
+        >
+          Ghosts
+        </Button>
+        <label className={styles.field}>
+          Length
+          <select
+            data-testid="roll-length"
+            value={LENGTH_PRESETS.find((p) => p.ticks === lastLength)?.id ?? 'custom'}
+            onChange={(e) =>
+              useRoll
+                .getState()
+                .setLastLength(LENGTH_PRESETS.find((p) => p.id === e.target.value)?.ticks ?? null)
+            }
+          >
+            {LENGTH_PRESETS.every((p) => p.ticks !== lastLength) && (
+              <option value="custom" disabled>
+                {Math.round(lastLength ?? 0)} ticks
+              </option>
+            )}
+            {LENGTH_PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span className={styles.toolGroup}>
+          <Button
+            disabled={selNotes.length === 0}
+            onClick={() => stepScale(1)}
+            title="Up a scale step (Alt ↑)"
+            aria-label="Up a scale step"
+            data-testid="tool-step-up"
+          >
+            ↑
+          </Button>
+          <Button
+            disabled={selNotes.length === 0}
+            onClick={() => stepScale(-1)}
+            title="Down a scale step (Alt ↓)"
+            aria-label="Down a scale step"
+            data-testid="tool-step-down"
+          >
+            ↓
+          </Button>
+          <Button
+            disabled={selNotes.length === 0}
+            onClick={reverse}
+            title="Reverse in time (Alt R)"
+            data-testid="tool-reverse"
+          >
+            Rev
+          </Button>
+          <Button
+            disabled={selNotes.length === 0}
+            onClick={invert}
+            title="Invert around the first note (Alt I)"
+            data-testid="tool-invert"
+          >
+            Inv
+          </Button>
+          <Button
+            disabled={selNotes.length === 0}
+            onClick={() => durations(2)}
+            title="Double the lengths (Alt ])"
+            data-testid="tool-double"
+          >
+            ×2
+          </Button>
+          <Button
+            disabled={selNotes.length === 0}
+            onClick={() => durations(0.5)}
+            title="Halve the lengths (Alt [)"
+            data-testid="tool-halve"
+          >
+            ÷2
+          </Button>
+          <Button
+            disabled={selNotes.length === 0}
+            onClick={fill}
+            title="Repeat the selection to fill the loop (Alt F)"
+            data-testid="tool-fill"
+          >
+            Fill
+          </Button>
+        </span>
       </div>
       <div
         ref={scrollRef}
@@ -488,6 +758,19 @@ function Roll({ track }: { track: NoteTrack }) {
                   />
                 );
               })}
+              {ghostRects.map((g) => (
+                <rect
+                  key={g.key}
+                  className={g.root ? styles.ghostRoot : styles.ghost}
+                  data-testid="roll-ghost"
+                  data-start={g.start}
+                  data-pitch={108 - g.y / ROW_H}
+                  x={g.x}
+                  y={g.y}
+                  width={g.w}
+                  height={ROW_H}
+                />
+              ))}
               <path
                 className={styles.lineSub}
                 d={lines.subs.map((x) => `M${x} 0V${ROLL_HEIGHT}`).join('')}
@@ -537,6 +820,21 @@ function Roll({ track }: { track: NoteTrack }) {
                   />
                 );
               })}
+              {preview?.kind === 'paint' &&
+                preview.cells.map((c) => {
+                  const r = noteRect(c, v);
+                  return (
+                    <rect
+                      key={c.start}
+                      className={styles.paint}
+                      x={r.x}
+                      y={r.y + 1}
+                      width={r.w}
+                      height={ROW_H - 2}
+                      rx={2}
+                    />
+                  );
+                })}
               {preview?.kind === 'band' && (
                 <rect
                   className={styles.band}

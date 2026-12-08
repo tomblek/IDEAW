@@ -9,11 +9,20 @@ export interface RollState {
   lastLength: Tick | null;
   /** Vertical scroll per track, so switching tracks and back keeps your place. */
   scrollTop: Record<Id, number>;
+  /** New and moved notes snap to the nearest pitch in the sketch's key. */
+  scaleSnap: boolean;
+  /** Click-drag on empty space paints notes (one per snap step) instead of rubber-banding. */
+  draw: boolean;
+  /** Tint the rows that are chord tones under each chord. */
+  ghosts: boolean;
   select(ids: Id[]): void;
   toggle(id: Id): void;
   setSnap(snap: GridId): void;
-  setLastLength(t: Tick): void;
+  setLastLength(t: Tick | null): void;
   setScrollTop(trackId: Id, y: number): void;
+  setScaleSnap(on: boolean): void;
+  setDraw(on: boolean): void;
+  setGhosts(on: boolean): void;
 }
 
 // A tiny external store: `zustand` is reserved for `store/` (tests/architecture.test.ts).
@@ -28,6 +37,9 @@ state = {
   snap: 'e',
   lastLength: null,
   scrollTop: {},
+  scaleSnap: false,
+  draw: false,
+  ghosts: true,
   select: (ids) => update({ selection: ids }),
   toggle: (id) =>
     update((s) => ({
@@ -38,6 +50,9 @@ state = {
   setSnap: (snap) => update({ snap }),
   setLastLength: (lastLength) => update({ lastLength }),
   setScrollTop: (trackId, y) => update((s) => ({ scrollTop: { ...s.scrollTop, [trackId]: y } })),
+  setScaleSnap: (scaleSnap) => update({ scaleSnap }),
+  setDraw: (draw) => update({ draw }),
+  setGhosts: (ghosts) => update({ ghosts }),
 };
 
 const subscribe = (cb: () => void) => {
