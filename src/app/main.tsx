@@ -1,4 +1,5 @@
 import { StrictMode } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { type AudioEngine, createFakeEngine, createToneEngine } from '@/engine';
 import { bootSketchbook } from '@/persistence';
@@ -28,12 +29,15 @@ if (useFake)
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root');
-createRoot(root).render(
-  <StrictMode>
-    <EngineProvider engine={engine}>
-      <SketchbookProvider value={service}>
-        <App />
-      </SketchbookProvider>
-    </EngineProvider>
-  </StrictMode>,
+// Sync render: effects (shortcut listeners) are installed before the first paint, so an early key press isn't lost.
+flushSync(() =>
+  createRoot(root).render(
+    <StrictMode>
+      <EngineProvider engine={engine}>
+        <SketchbookProvider value={service}>
+          <App />
+        </SketchbookProvider>
+      </EngineProvider>
+    </StrictMode>,
+  ),
 );
