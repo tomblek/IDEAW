@@ -300,3 +300,29 @@ grid line, minimum one step; a start rounding to the loop end wraps to 0; a held
 a note with the same pitch and start as an existing one replaces it. The count-in is one bar of clicks, time-based.
 Why: PLAN.md asks for one undo step per take; live commits would flood history and rebuild the schedule per note.
 Known: the quantize grid is fixed at an eighth (not the roll's snap); the count-in turns Click off afterwards because the metronome state is in `TransportBar`, not readable.
+
+## D-038 · 2026-12-08 · Roll-only shortcuts use Alt + physical key; view toggles are global, selection tools need the roll focused
+Status: active
+Decision: (stream I) Alt+S scale snap, Alt+D draw mode, Alt+G chord ghosts work anywhere except a text box. With the roll focused: Alt+↑/↓ scale step, Alt+R reverse, Alt+I invert,
+Alt+[ / ] halve or double durations, Alt+F fill loop.
+Why: plain letters are taken (M, S, K, R, C are global) and Alt+digits already mean snap.
+Rejected: plain letters (collide with mute, solo and record); Shift (collides with the octave nudge).
+Known: clicking a toolbar button moves focus off the roll, so press Esc or click the roll again before using the selection keys.
+
+## D-039 · 2026-12-08 · Scale snap moves the grabbed note to the nearest in-key pitch; a multi-note drag shifts everyone by the same amount
+Status: active
+Decision: (stream I) with scale snap on, new, drawn and moved notes land on the nearest in-key pitch (ties pull down). When several notes move, only the grabbed note is snapped
+and the rest shift by the same semitones, so chords keep their shape. ↑/↓ become scale-degree steps while it is on.
+Why: snapping each note would break the intervals of a dragged chord or motif.
+Rejected: snapping every note independently.
+
+## D-040 · 2026-12-08 · "Fill loop" repeats the selection in a unit of its span rounded up to a whole beat
+Status: active
+Decision: (stream I) copies that would start past the loop end are dropped and the last copy is trimmed to the loop.
+Why: whole bars surprise you for a 3-beat motif.
+Rejected: repeating in whole bars.
+
+## D-041 · 2026-12-08 · Draw mode steps by the note length and commits once on pointerup
+Status: active
+Decision: (stream I) click-drag paints notes at the chosen length preset, else the snap step, and the whole stroke is one undo step (same rule as D-025). Length presets: Snap, 1/16, 1/8, 1/4, 1/2, 1/1.
+Why: one gesture, one undo step, one engine rebuild.

@@ -1,5 +1,5 @@
 # Stream I: Melody helpers
-Branch: ws/i-melody · Started: 2026-12-08 · Status: ready to merge
+Branch: ws/i-melody · Started: 2026-12-08 · Status: merged (2026-12-08; decisions folded into D-038..D-041)
 
 ## Checklist
 - [x] Chord-tone ghosts: rows that are chord tones tint under each chord's span (from `parseProgression` events; chord roots/slash-bass a bit stronger)

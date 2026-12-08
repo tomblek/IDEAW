@@ -59,3 +59,6 @@ Branches `ws/e-sketchbook`, `ws/f-export`, `ws/g-input`, `ws/h-harmony`, `ws/i-m
 - G Live input (about 5 minutes): keys mode, Web MIDI, recording with count-in, Rec/Keys/MIDI controls. Its `contract:` wiring commit (App.tsx, main.tsx, TransportBar `children`) merged cleanly with F's TransportBar change.
   On top of F+H: check green (285 unit tests), e2e 36 green, build ok, screenshot shows Rec, Keys, the MIDI picker and Export in the transport bar. D-035..D-037.
   Known: the count-in switches Click off afterwards; the quantize grid is fixed at an eighth. Listening checks owed (keys mode, count-in, MIDI velocity, overdub).
+- I Melody helpers (about 6 minutes): chord-tone ghosts, scale snap, selection tools, draw mode, length presets, all in the roll's one toolbar row. No contract change; it added `tests/e2e/i-melody.spec.ts` outside its paths (accepted).
+  On top of F+H+G: check green (313 unit tests), e2e 40 green, build ok, screenshot shows the ghosts tinted per chord and the new toolbar. D-038..D-041.
+  Known: ghosts ignore the chord track's mute and tint every octave; the roll's old hint tooltip is stale; selection keys need the roll focused. No velocity tools.
