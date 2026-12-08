@@ -16,6 +16,7 @@ import {
   useEngineState,
   useShortcut,
 } from '@/ui/common';
+import { ExportMenu } from './ExportMenu';
 import { togglePlayback } from './playback';
 import styles from './TransportBar.module.css';
 
@@ -131,6 +132,7 @@ export function TransportBar() {
         Click
       </Button>
       <span className={styles.spacer} />
+      <ExportMenu />
       <div className={styles.group}>
         <Button
           variant="ghost"

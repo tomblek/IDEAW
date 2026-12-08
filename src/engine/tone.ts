@@ -5,6 +5,7 @@ import { type Id, loopTicks, type Midi, PPQ, type Sketch, type Tick, type Track 
 import { buildEvents, noteKey, reconcile } from './events';
 import { createInstrument, type Instrument } from './instruments';
 import { volumeToDb } from './levels';
+import { renderOffline } from './offline';
 import { buildSchedule, isAudible } from './schedule';
 import type { AudioEngine, EngineState, ScheduledNote } from './types';
 
@@ -207,9 +208,7 @@ export function createToneEngine(): AudioEngine {
     stopNote(trackId: Id, pitch: Midi) {
       nodes.get(trackId)?.instrument.noteOff(pitch, Tone.now());
     },
-    async renderOffline() {
-      throw new Error('Offline rendering arrives with stream F');
-    },
+    renderOffline,
     dispose() {
       listeners.clear();
       if (state === 'locked') return;
