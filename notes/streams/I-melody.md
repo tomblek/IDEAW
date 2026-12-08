@@ -24,7 +24,7 @@ Branch: ws/i-melody · Started: 2026-12-08 · Status: ready to merge
 ## Handoff / known issues
 - **Outside my owned paths:** added `tests/e2e/i-melody.spec.ts` (new file), as C did for F3. Hub: confirm fine.
 - **Listening check:** none new for sound, but try by ear: scale snap on, click around out-of-key rows; Fill loop on a 1-bar motif.
-- **Not built (not in checklist):** a toggle for the `Shift+C` picker is H/A's; invert/step don't preserve notes past the loop differently; there is no "drum"/velocity tool. Ghosts ignore the chord track's mute state and don't show voicing octaves (all octaves tint).
+- **Not built (not in checklist):** velocity tools. Ghosts ignore the chord track's mute state and don't show voicing octaves (all octaves tint).
 - Alt shortcuts that act on selection need the roll focused (clicking a note focuses it; clicking a toolbar button moves focus to the button, so press Esc/click the roll again before using keys).
 - The `title` tooltip on the track name carries the old "click add · drag move · edge resize · Del delete" hint, which no longer has toolbar room.
 - Double-click-adds-then-deletes quirk from C is unchanged; draw mode avoids it (a click adds one note, no double-click handling when empty).
