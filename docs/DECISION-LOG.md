@@ -257,3 +257,31 @@ Status: active
 Decision: (stream F) MIDI exports every track, muted or not; notes past the loop are dropped and the last one is cut at the loop end. WAV follows `buildSchedule`.
 Why: a graduated MIDI wants every part; a bounce should be what was heard. Revisit if it surprises.
 Rejected: one rule for both formats.
+
+## D-032 · 2026-12-08 · `?` is a placeholder chord slot; suggestions replace it on click
+Status: active
+Decision: (stream H) `?` in the chord text parses as a rest with no error. The lane shows 3 suggested next chords for the `?` under the caret (else the first `?`);
+clicking one replaces the `?` in the text. `ChordText` gained an `onCaret` prop.
+Why: text stays the one stored form (D-006), and one new token is the least new syntax.
+Rejected: a popup that opens only when `?` is typed (breaks with paste and undo).
+
+## D-033 · 2026-12-08 · Chord suggestions come from a small rule table on the previous chord's degree in the key
+Status: active
+Decision: (stream H) `suggestNext` (src/theory/suggest.ts) looks at the previous chord's root degree in the key (spec §6.8) and returns 3 common next chords. The key does not
+affect parsing or voicing (D-019 holds). To extend: add a table row with a test row.
+Why: tiny, predictable and testable beats clever for a sketchpad.
+Rejected: Roman numerals (D-019); n-gram or learned models.
+
+## D-034 · 2026-12-08 · "Fill bass" replaces the target track's notes, as one undo step
+Status: active
+Decision: (stream H) target = the selected bass-instrument track, else the first bass track, else the selected or first note track. It replaces that track's notes inside one gesture.
+The bass is one pass tiled by `loopNotes` (shared with `renderChordTrack`). Styles: root-whole, root-8ths, root-fifth (root and +7 alternating each beat).
+Why: the default selection is Melody and the default sketch has a Bass track; appending would duplicate notes on a second press.
+Rejected: appending.
+Known: if the chord track's own bass toggle is on, the bass is doubled; turn it off by hand.
+
+## D-035 · 2026-12-08 · Chord rhythm patterns `arp-up` and `pulse-8` live in the chord track's voicing options
+Status: active
+Decision: (stream H) patterns are chosen from a selector in the chord lane (Block, arp-up, pulse-8) and rendered by `theory` (spec §6.6, extended).
+Why: spec §6.6 already reserved them; no model change was needed.
+Rejected: patterns as piano-roll presets.

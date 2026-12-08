@@ -17,7 +17,7 @@ A **hub** session on `main` merges streams and keeps the shared notes.
 | 2 | **E Sketchbook** (persistence) | `ws/e-sketchbook` | in progress (session launched 2026-12-08) |
 | 2 | **F Export** (MIDI, WAV) | `ws/f-export` | merged to the hub branch (2026-12-08) |
 | 2 | **G Live input** (keyboard, MIDI, record) | `ws/g-input` | in progress (session launched 2026-12-08) |
-| 2 | **H Harmony helpers** (patterns, auto-bass, suggestions) | `ws/h-harmony` | in progress (session launched 2026-12-08) |
+| 2 | **H Harmony helpers** (patterns, auto-bass, suggestions) | `ws/h-harmony` | merged to the hub branch (2026-12-08) |
 | 2 | **I Melody helpers** (ghosts, scale snap, tools) | `ws/i-melody` | in progress (session launched 2026-12-08) |
 
 Statuses: `not started` → `in progress` → `ready to merge` → `merged`, or `blocked on X`.
