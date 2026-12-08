@@ -17,7 +17,7 @@ A **hub** session on `main` merges streams and keeps the shared notes.
 | 2 | **E Sketchbook** (persistence) | `ws/e-sketchbook` | blocked on M1 |
 | 2 | **F Export** (MIDI, WAV) | `ws/f-export` | blocked on M1 |
 | 2 | **G Live input** (keyboard, MIDI, record) | `ws/g-input` | blocked on M1 |
-| 2 | **H Harmony helpers** (romans, patterns, auto-bass) | `ws/h-harmony` | blocked on M1 |
+| 2 | **H Harmony helpers** (patterns, auto-bass, suggestions) | `ws/h-harmony` | blocked on M1 |
 | 2 | **I Melody helpers** (ghosts, scale snap, tools) | `ws/i-melody` | blocked on M1 |
 
 Statuses: `not started` → `in progress` → `ready to merge` → `merged`, or `blocked on X`.
@@ -29,7 +29,7 @@ Statuses: `not started` → `in progress` → `ready to merge` → `merged`, or 
 | **M0** | Foundation | `pnpm dev` shows the layout with placeholders; contracts are reviewed; CI is green | 0 (serial) |
 | **M1** | First sound | Flows **F1–F3**: type chords, draw a melody, hear the loop, undo | A, B, C, D (parallel), then integration |
 | **M2** | Keep it | Flows **F4–F5**: autosave, sketchbook, MIDI/WAV export | E, F (parallel) |
-| **M3** | Faster ideas | Flow **F6**, plus Roman numerals, chord patterns, auto-bass, chord-tone ghosts, scale snap | G, H, I (parallel) |
+| **M3** | Faster ideas | Flow **F6**, plus chord patterns, auto-bass, chord-tone ghosts, scale snap | G, H, I (parallel) |
 
 Phase 2 streams (E–I) are independent of each other and can all start once M1 merges.
 For one person reviewing, **run 2–3 streams at a time**: E+F first (protects ideas), then G+H+I.
@@ -161,8 +161,9 @@ Owns `src/theory/**`, `src/ui/chords/**`, `docs/specs/chord-text.md`. Size: M (1
 - [ ] Tokenizer and parser per spec §1–§3 and §5 (free/bar mode, holds, rests, `%`, comments, slash chords, alias table → `tonal`).
 - [ ] Errors with `src` ranges; never throws; an invalid slot becomes a rest.
 - [ ] `voiceProgression` per spec §6 rules 1–5 (`block` pattern only).
-- [ ] `renderChordTrack`: parse, voice, loop-fill or truncate, deterministic ids, memoized on `(text, voicing, key, beatsPerBar, lengthBars)`.
-- [ ] Table-driven tests: every example in spec §7 (1–12) plus the voicing fixtures, extended with 7th, slash and extended chords.
+- [ ] `renderChordTrack`: parse, voice, loop-fill or truncate, deterministic ids, memoized on `(text, voicing, beatsPerBar, lengthBars)` (not the key, D-019).
+- [ ] Table-driven tests: every example in spec §7 (1–13) plus the voicing fixtures, extended with 7th, slash and extended chords.
+- [ ] Key independence test (D-019): `renderChordTrack` returns identical notes for the same text in C major, A minor and F# major.
 - [ ] `ChordLane` UI: monospace text input with inline error underlines (overlay) and a tooltip message; chord blocks row aligned to `store.view`; "loop is N bars, progression is M: extend?" hint; Bake button (`bakeChordTrack`).
 - [ ] Voicing controls: octave −/+ and a bass on/off toggle.
 - [ ] Shortcut target: pressing <kbd>C</kbd> focuses the input (stream D's registry calls an exported `focusChordInput()`).
@@ -258,7 +259,6 @@ Owns `src/input/**`, `src/ui/shell/RecordButton.tsx`. Size: M.
 
 Owns `src/theory/**`, `src/ui/chords/**`. Size: M.
 
-- [ ] Roman numerals per spec §4 (fixtures 13–16, and more).
 - [ ] Chord rhythm patterns `arp-up` and `pulse-8` (spec §6.6) plus a pattern selector in the chord lane.
 - [ ] Auto-bass: `generateBass(progression, style)` with styles root-whole, root-8ths and root-fifth; a "Fill bass from chords" action targeting a note track (one undo step).
 - [ ] Chord suggestions (small): typing `?` as a slot shows 3 common next chords in the key.

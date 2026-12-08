@@ -136,3 +136,15 @@ this log, specs). `notes/` holds session memory (NEXT, the recent DECISIONS, app
 Streams keep their own `notes/streams/<ID>.md` instead.
 Why: decisions and progress survive between sessions without bloating every session's context, and parallel streams never conflict on shared notes.
 Rejected: everything in CLAUDE.md (too long, loaded every time); a recent-decisions list only (older reasoning would be lost).
+
+## D-019 · 2026-12-08 · Chords are absolute letter names; the key never changes them
+Status: active
+Decision: chord text takes letter-name symbols only (`C`, `Am7`, `F#m7b5`, `C/E`). There is no Roman-numeral or scale-degree input.
+The sketch key does not affect parsing, spelling or voicing, so changing it never rewrites or transposes the chords.
+`parseProgression` takes `{ beatsPerBar }` only. The key still drives the in-key rows, chord-tone ghosts and scale snap.
+Why: the user asked for it. Letters mean the same thing in every key, so there is nothing to translate while capturing an idea,
+and a key change can't silently rewrite a progression. It also removes the open numeral convention question and shrinks the
+parser contract and stream H.
+Rejected: Roman numerals as a second input form (extra grammar, key-dependent parsing, and the scale- vs. major-relative ambiguity);
+chords that follow key changes (a silent rewrite of what the user typed).
+Amends: the wording about "numerals" in D-005 and "Roman numerals" in D-017 (the log stays append-only).

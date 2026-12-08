@@ -50,7 +50,7 @@ All runtime dependencies are installed in M0, so parallel worktrees don't fight 
 src/
   app/          composition root: main.tsx, App.tsx, engine↔store↔persistence wiring
   model/        CONTRACT: types, constants, factories, time helpers, pure immutable ops, migrations
-  theory/       chord text parser, voicing, scales, roman numerals, generators (pure TS)
+  theory/       chord text parser, voicing, scales, generators (pure TS)
   engine/       AudioEngine interface + Tone implementation, instruments, schedule builder, fake engine
   store/        zustand store: sketch doc, selection, shared timeline view, actions, history
   persistence/  sketchbook in IndexedDB, autosave, JSON import/export
@@ -163,7 +163,7 @@ export interface ChordEvent {
 export interface ParseError { message: string; src: [number, number] }
 export interface Progression { events: ChordEvent[]; bars: number; errors: ParseError[] }
 
-export function parseProgression(text: string, ctx: { beatsPerBar: 3 | 4; key: Key }): Progression;
+export function parseProgression(text: string, ctx: { beatsPerBar: 3 | 4 }): Progression;  // chords are letters; the key never affects them (D-019)
 export function voiceProgression(events: ChordEvent[], voicing: Voicing): Omit<Note, 'id'>[];
 /** parse + voice + loop-fill to sketch length. Memoized; note ids are deterministic (`${track.id}:${i}`). */
 export function renderChordTrack(track: ChordTrack, sketch: Sketch): Note[];

@@ -42,14 +42,14 @@
 - **Sketch:** one loop, 1–32 bars (default 4), BPM 40–240 (default 100), 4/4 or 3/4, key (12 tonics × major/minor).
 - **Tracks:** up to 4. The default sketch has **Chords** (text, *keys*), **Melody** (piano roll, *pluck*) and **Bass** (piano roll, *bass*).
 - **Chord track:** text progression → voiced chords with smooth voice leading; invalid tokens are underlined inline
-  and played as rests. Grammar: [`specs/chord-text.md`](specs/chord-text.md).
+  and played as rests. Chords are letter names (`Am7`, `F#`), never key-relative; changing the key doesn't change them. Grammar: [`specs/chord-text.md`](specs/chord-text.md).
 - **Piano roll:** draw, move, resize, delete, select, duplicate and transpose notes; snap 1/4, 1/8, 1/16 or 1/8T; click to hear a note; playhead.
 - **Transport:** play/stop (always loops), BPM, loop length, meter, key, metronome.
 - **Track controls:** instrument preset, volume, mute, solo, rename, add/remove.
 - **Sketchbook:** autosave, list by last edited, new, duplicate ("variation"), rename, delete. Reopens the last sketch.
 - **Export:** MIDI (one MIDI track per sketch track; chords baked), WAV (N loops), JSON backup and import.
 - **Helpers:** scale-row highlight, chord-tone ghosts behind the melody, scale snap, auto-bass from chords,
-  chord rhythm patterns, Roman-numeral chords, computer-keyboard and Web MIDI note input with recording.
+  chord rhythm patterns, computer-keyboard and Web MIDI note input with recording.
 
 ### Out of v1 (do not build; send these to the real DAW)
 

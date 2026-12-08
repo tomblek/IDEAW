@@ -1,6 +1,6 @@
 # Spec: chord text (v1)
 
-Owner: stream **A (chords)**; Roman numerals and patterns: stream **H (harmony helpers)**.
+Owner: stream **A (chords)**; patterns: stream **H (harmony helpers)**.
 The examples table at the bottom is the source of unit-test fixtures. If behavior changes, change this spec first.
 
 Goal: write a progression as fast as you would on a napkin. The parser is forgiving: it never throws,
@@ -14,7 +14,6 @@ Tokens are separated by whitespace (spaces, tabs, newlines).
 |---|---|
 | `\|` | Bar line |
 | chord symbol | e.g. `C`, `Am7`, `F#m7b5`, `C/E` (§3) |
-| Roman numeral | e.g. `I`, `vi`, `V7/ii`, `bVII` (§4, phase 2) |
 | `-` | **Hold**: extend the previous chord by one slot. At the very start it acts as a rest. |
 | `_`, `NC`, `N.C.` | **Rest** for one slot |
 | `%` | **Repeat the previous bar**. Must be alone in its bar. |
@@ -66,22 +65,18 @@ Tokens are separated by whitespace (spaces, tabs, newlines).
 
 An unknown quality or root gives the error `Unknown chord "Cxyz"`. The slot becomes a rest.
 
-## 4. Roman numerals (phase 2, stream H)
+## 4. Letters only, never key-relative (D-019)
 
-- Degrees are **relative to the sketch key's own scale**: in A minor, `VI` = F and `VII` = G.
-  *(Open question for the user: some people prefer major-scale-relative numerals, where A minor's F would be `bVI`. This spec defaults to scale-relative.)*
-- The case of the numeral sets the triad quality: upper case = major, lower case = minor. `°`/`o` = diminished, `+` = augmented.
-- Quality suffixes from §3 apply: `V7`, `ii7`, `IVmaj7`, `viiø7`.
-- Accidental prefixes `b`/`#` move the degree: `bVII`, `#iv°`.
-- **Secondary chords:** `X/Y`, where Y is a numeral, means "X of Y": `V/V` in C = D, `V7/ii` = A7.
-  Slash-bass inversions are *not* supported in numeral form; use letter names for those.
-- Detection: a token is a numeral if it matches `^[b#♭♯]?(VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)(?![a-z])`
-  plus a quality, so `bVII` is a numeral and `bb` is a B♭ chord.
+- Chords are **absolute letter names**. `C Am F G` means exactly those chords whatever the sketch key is.
+- There is **no Roman-numeral or scale-degree input**: `I`, `vi`, `V7/ii` and `bVII` are not chords, so they give `Unknown chord`.
+- The sketch key has **no effect** on parsing, spelling or voicing. Changing the key never rewrites or transposes the chord text.
+  (The key only drives the piano roll's in-key rows, chord-tone ghosts and scale snap.)
+- Spelling follows the text: `C#m` stays `C#m` and `Dbm` stays `Dbm`; the pitch classes are the same.
 
 ## 5. Output
 
 ```ts
-parseProgression(text, { beatsPerBar, key }) → { events: ChordEvent[]; bars: number; errors: ParseError[] }
+parseProgression(text, { beatsPerBar }) → { events: ChordEvent[]; bars: number; errors: ParseError[] }
 ChordEvent = { symbol, root, bass /* PitchClass | null */, pitchClasses, start /* Tick */, duration /* Tick */, src: [from, to) }
 ParseError = { message, src: [from, to) }   // src = character range in `text`, used for underlining
 ```
@@ -122,10 +117,7 @@ Notation: `Symbol@startBeat+lengthBeats`. 4/4 unless noted.
 | 10 | `\| C \| \| G \|` | C@0+4 · G@4+4 | 2 | – |
 | 11 | `\| C - \| - G \|` | C@0+6 · G@6+2 | 2 | – |
 | 12 | `\| % \| C \|` | C@4+4 | 2 | `"%" needs a previous bar` at [2,3) |
-| 13 | `I vi IV V` (C major) *(phase 2)* | C · Am · F · G | 4 | – |
-| 14 | `i VI VII` (A minor) *(phase 2)* | Am · F · G | 3 | – |
-| 15 | `ii7 V7 Imaj7` (B♭ major) *(phase 2)* | Cm7 · F7 · B♭maj7 | 3 | – |
-| 16 | `V/V V I` (C major) *(phase 2)* | D · G · C | 3 | – |
+| 13 | `I C` (D-019: no numerals) | C@4+4 | 2 | `Unknown chord "I"` at [0,1) |
 
 Voicing fixture: `C Am F G` with `octave 4`, `bass on`, `block` (worked through rules 2–4):
 

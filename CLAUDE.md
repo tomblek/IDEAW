@@ -29,7 +29,7 @@ Before adding anything, ask: *does it make sketching faster?* If it doesn't, it 
 ```
 app/         composition root; the only place modules are wired together
 model/       CONTRACT: Sketch/Track/Note types, PPQ=480, factories, pure ops, migrations
-theory/      chord text → events → voiced notes, scales, numerals (pure; the only importer of `tonal`)
+theory/      chord text → events → voiced notes, scales (pure; the only importer of `tonal`)
 engine/      AudioEngine interface + Tone.js impl + fake (the only importer of `tone`)
 store/       zustand: sketch doc, selection, shared timeline view, actions, undo history
 persistence/ IndexedDB sketchbook + autosave · io/ MIDI/WAV export · input/ keyboard + Web MIDI

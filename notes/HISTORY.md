@@ -13,3 +13,9 @@ Oldest first. Append new entries at the bottom; never rewrite old ones. Hub-only
 ## 2026-12-08: `main` created
 - Did: created `main` from the kickoff commit (96a8be7) and pushed it, so stream worktrees can branch from `main`.
 - State at end: plan on `main`; waiting on the user's plan review, then M0 Foundation.
+
+## 2026-12-08: Chords are letters (D-019)
+- Did: the user asked for chords to be letter names, not key-specific. Removed Roman numerals everywhere (spec §4 is now "Letters only", fixtures 13–16 replaced by one rejection fixture, stream H item, PRODUCT, ARCHITECTURE, CLAUDE.md);
+  `parseProgression` no longer takes the key, and `renderChordTrack` is no longer memoized on it; added a key-independence test to stream A.
+- Decided: D-019. This also settles the open numeral-convention question.
+- State at end: plan updated on the hub branch; next is M0 Foundation.
