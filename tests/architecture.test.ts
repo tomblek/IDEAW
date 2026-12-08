@@ -17,7 +17,8 @@ const RULES: Record<string, { internal: string[]; packages: string[] }> = {
   input: { internal: ['model', 'store', 'engine'], packages: [] },
   // UI features reach the engine only through `ui/common` hooks, and never each other.
   'ui/common': { internal: ['model', 'store', 'theory', 'engine'], packages: ['react'] },
-  'ui/shell': { internal: ['model', 'store', 'theory', 'ui/common'], packages: ['react'] },
+  // ui/shell may also use `io`: the Export menu is the only UI that triggers file output (D-0xx, stream F).
+  'ui/shell': { internal: ['model', 'store', 'theory', 'io', 'ui/common'], packages: ['react'] },
   'ui/tracks': { internal: ['model', 'store', 'theory', 'ui/common'], packages: ['react'] },
   'ui/chords': { internal: ['model', 'store', 'theory', 'ui/common'], packages: ['react'] },
   'ui/pianoroll': { internal: ['model', 'store', 'theory', 'ui/common'], packages: ['react'] },

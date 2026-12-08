@@ -80,6 +80,7 @@ tests/
 | `io` | `model`, `theory`, `engine` (public index), `@tonejs/midi` |
 | `input` | `model`, `store`, `engine` (public index) |
 | `ui/*` | `model`, `store`, `theory`, `engine` (public index, via `ui/common` hooks), `ui/common`, `react` |
+| `ui/shell` (extra) | `io`, for the Export menu |
 | `app` | everything |
 
 Further rules:
