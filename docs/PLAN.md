@@ -9,11 +9,11 @@ A **hub** session on `main` merges streams and keeps the shared notes.
 
 | Phase | Stream | Branch | Status |
 |---|---|---|---|
-| 0 | **0 Foundation** | `claude/nifty-goldberg-tx32ri` | ready to merge (waiting on the M0 gate review) |
-| 1 | **A Chords** (theory + chord lane) | `ws/a-chords` | blocked on M0 |
-| 1 | **B Engine** (audio) | `ws/b-engine` | blocked on M0 |
-| 1 | **C Piano roll** | `ws/c-pianoroll` | blocked on M0 |
-| 1 | **D Shell** (layout, transport, tracks, undo) | `ws/d-shell` | blocked on M0 |
+| 0 | **0 Foundation** | `claude/nifty-goldberg-tx32ri` | merged to `main` (2026-12-08) |
+| 1 | **A Chords** (theory + chord lane) | `ws/a-chords` | in progress (cloud session started 2026-12-08) |
+| 1 | **B Engine** (audio) | `ws/b-engine` | in progress (cloud session started 2026-12-08) |
+| 1 | **C Piano roll** | `ws/c-pianoroll` | in progress (cloud session started 2026-12-08) |
+| 1 | **D Shell** (layout, transport, tracks, undo) | `ws/d-shell` | in progress (cloud session started 2026-12-08) |
 | 2 | **E Sketchbook** (persistence) | `ws/e-sketchbook` | blocked on M1 |
 | 2 | **F Export** (MIDI, WAV) | `ws/f-export` | blocked on M1 |
 | 2 | **G Live input** (keyboard, MIDI, record) | `ws/g-input` | blocked on M1 |

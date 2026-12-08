@@ -31,3 +31,8 @@ Oldest first. Append new entries at the bottom; never rewrite old ones. Hub-only
 - Notes: installed versions are newer majors than the docs assumed (TypeScript 7, Vite 8, Vitest 5, Biome 2.6, React 19.3, Tone 15); all worked without changes except small Tone typing fixes. Biome excludes `*.md`.
   The M0 stub history has no gesture grouping or chord-text coalescing yet (stream D, as planned); `beginGesture`/`endGesture` are no-ops.
 - State at end: M0 is code-complete on `claude/nifty-goldberg-tx32ri`; waiting on the M0 gate review.
+
+## 2026-12-08: Phase 1 kicked off
+Hub started four parallel cloud sessions from `main` (3aa6152), one per stream, using the PLAN.md kickoff prompt:
+A Chords → `ws/a-chords`, B Engine → `ws/b-engine`, C Piano roll → `ws/c-pianoroll`, D Shell → `ws/d-shell`.
+Status board and NEXT updated. Streams push to their own branch and do not open PRs; the hub merges.
