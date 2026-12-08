@@ -1,3 +1,5 @@
+export { parseProgression } from './parser';
+export { renderChordTrack } from './render';
 export { pitchClassName, pitchName, scalePitchClasses } from './scales';
-export { parseProgression, renderChordTrack, voiceProgression } from './stub';
 export type { ChordEvent, ParseError, Progression } from './types';
+export { voiceProgression } from './voicing';
