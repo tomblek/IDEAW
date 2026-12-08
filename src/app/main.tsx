@@ -1,11 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { type AudioEngine, createFakeEngine, createToneEngine } from '@/engine';
+import { bootSketchbook } from '@/persistence';
 import { useApp } from '@/store';
 import { EngineProvider } from '@/ui/common';
+import { SketchbookProvider } from '@/ui/sketchbook';
 import '@/ui/common/theme.css';
 import { App } from './App';
-import { loadLocalSketch, startLocalSave } from './localSave';
 import { wireEngineToStore } from './wiring';
 
 declare global {
@@ -18,10 +19,9 @@ declare global {
 const useFake = new URLSearchParams(location.search).get('engine') === 'fake';
 const engine: AudioEngine = useFake ? createFakeEngine() : createToneEngine();
 
-const saved = loadLocalSketch();
-if (saved) useApp.getState().actions.loadSketch(saved);
+// Open the last sketch (importing the M0 localStorage one once) and start autosave, before the first render.
+const { service } = await bootSketchbook(useApp);
 wireEngineToStore(engine, useApp);
-startLocalSave(useApp);
 
 if (useFake)
   window.__ideaw = { engine: engine as ReturnType<typeof createFakeEngine>, store: useApp };
@@ -31,7 +31,9 @@ if (!root) throw new Error('Missing #root');
 createRoot(root).render(
   <StrictMode>
     <EngineProvider engine={engine}>
-      <App />
+      <SketchbookProvider value={service}>
+        <App />
+      </SketchbookProvider>
     </EngineProvider>
   </StrictMode>,
 );
