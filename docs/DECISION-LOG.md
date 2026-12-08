@@ -1,0 +1,138 @@
+# Decision log (permanent)
+
+Every decision that shapes later work: a choice between real alternatives. The log is append-only and numbered.
+Never delete or rewrite an entry; to reverse one, add a new entry and set the old one's status to `superseded by D-0xx`.
+`notes/DECISIONS.md` holds a one-line copy of the latest 10, so they load every session.
+Cite decisions in code comments as `D-0xx`.
+
+Entry format:
+
+```
+## D-0xx · YYYY-MM-DD · Title
+Status: active | superseded by D-0yy
+Decision: …
+Why: …
+Rejected: …
+```
+
+---
+
+## D-001 · 2026-12-08 · A sketchpad, not a DAW
+Status: active
+Decision: IDEAW does only the first minutes of an idea: one loop, at most 4 MIDI tracks, built-in synths, text chords,
+a simple piano roll. No audio recording, plugins, mixer, automation or multi-section arrangement in v1.
+Why: the goal is to catch ideas before they fade. Real DAWs already do production, so finished ideas go there through export.
+Rejected: a general-purpose browser DAW (huge scope, competes with tools that already exist).
+
+## D-002 · 2026-12-08 · Local-first static web app, no backend
+Status: active
+Decision: a static SPA. Data lives in IndexedDB, with JSON/MIDI/WAV export for backup and moving ideas out. No accounts.
+Why: personal use. Zero hosting and ops, works offline, instant load.
+Rejected: a backend with sync (overkill now; file export/import covers backup); localStorage only (size limits, sync writes).
+
+## D-003 · 2026-12-08 · TypeScript + React + Vite, pnpm
+Status: active
+Decision: TypeScript in strict mode with React on Vite; pnpm as the package manager.
+Why: the best-known stack for both of us, with a large ecosystem, fast dev server and good test tools. pnpm shares its
+package store across worktrees, which saves disk and install time.
+Rejected: Svelte/Solid (fine, but fewer ready answers); vanilla TS (slower UI work); npm (duplicate installs per worktree).
+
+## D-004 · 2026-12-08 · Tone.js for audio, behind an `AudioEngine` interface
+Status: active
+Decision: Tone.js handles transport, scheduling and synths. Only `src/engine/` imports it; everything else uses the
+`AudioEngine` interface, and a fake engine is used in tests.
+Why: Tone.js already solves sample-accurate scheduling, looping and synth voices. The interface keeps it swappable and lets UI tests run without audio.
+Rejected: raw Web Audio (rebuilding the scheduler and synths ourselves); a WASM engine (overkill).
+
+## D-005 · 2026-12-08 · `tonal` for music theory, our own progression grammar
+Status: active
+Decision: `tonal` resolves chord symbols, scales and note names. We write the progression grammar (bars, holds, repeats, numerals) ourselves, per `docs/specs/chord-text.md`.
+Why: chord-quality tables are tedious and easy to get wrong. The progression syntax is the product's personality, so we own it.
+Rejected: hand-written chord tables; a parser generator (overkill for a tiny grammar).
+
+## D-006 · 2026-12-08 · Chord track: the text is the source of truth
+Status: active
+Decision: a chord track stores its progression as text. Notes are derived from it deterministically (parse, then voice).
+"Bake" copies them into a normal note track for hand edits.
+Why: keeps chords editable as text (principle 4), and undo and storage stay trivial.
+Rejected: storing chords as notes (loses the text, can't re-voice); two-way sync between text and notes (complex, ambiguous).
+
+## D-007 · 2026-12-08 · zustand store with snapshot undo
+Status: active
+Decision: one zustand store holds the immutable `Sketch` document. Undo is a stack of whole-sketch snapshots (capped at 100),
+with drag gestures grouped and chord-text edits coalesced.
+Why: sketches are a few KB, so snapshots are cheap and obviously correct. zustand works outside React (engine wiring) with little boilerplate.
+Rejected: Redux (boilerplate); command-pattern undo (more code to get right); CRDTs (no collaboration needed).
+
+## D-008 · 2026-12-08 · Integer ticks at PPQ 480
+Status: active
+Decision: all musical time is integer ticks, 480 per quarter note. The beat is always a quarter note. Meters are 4/4 and 3/4 in v1.
+Why: no float drift, and tempo changes never move notes. 480 divides into triplets and 1/64 notes and is `@tonejs/midi`'s default resolution.
+Rejected: seconds or beats as floats (rounding bugs); PPQ 96/192 (coarser; doesn't match the MIDI export default); 6/8 in v1 (needs a compound-meter model).
+
+## D-009 · 2026-12-08 · SVG piano roll with an rAF playhead
+Status: active
+Decision: the piano roll renders with SVG/DOM. The playhead is one element moved by a `requestAnimationFrame` loop reading the engine position, outside React state.
+Why: easy hit-testing and Playwright-testable DOM, and fast enough at sketch scale (hundreds of notes). This keeps React out of the 60 fps path.
+Rejected: canvas (manual hit-testing, harder to test). Revisit if sketches pass about 1000 notes.
+
+## D-010 · 2026-12-08 · The engine rebuilds the whole schedule on every change
+Status: active
+Decision: `engine.setSketch()` rebuilds every track's schedule from scratch, even while playing. There is no diffing.
+Why: sketches are tiny, so a rebuild is microseconds. Diffing adds bugs (stuck or duplicated notes) for no gain.
+Rejected: incremental patching of Tone parts.
+
+## D-011 · 2026-12-08 · Synth presets only in v1
+Status: active
+Decision: instruments are 5 built-in Tone.js synth presets (keys, pad, pluck, lead, bass). No downloaded samples.
+Why: zero load time (principle 2), no asset hosting, and they can be tuned in code.
+Rejected: sampled piano (many MB, load latency); it's on the backlog as an optional preset.
+
+## D-012 · 2026-12-08 · Target the latest desktop Chrome
+Status: active
+Decision: build and test for current desktop Chromium. Other browsers are best effort.
+Why: single user; Chromium has the best Web Audio and Web MIDI support and matches the Playwright test browser.
+Rejected: Safari/Firefox/mobile parity in v1 (AudioContext and Web MIDI quirks for no personal benefit).
+
+## D-013 · 2026-12-08 · Contract-first, parallel worktrees, hub and spokes
+Status: active
+Decision: a serial M0 lands the contracts (model types, engine/theory/store APIs) with stubs. Then streams run in parallel git
+worktrees, each owning its folders. A hub session on `main` merges, owns the hub-only files and keeps the shared notes.
+Contract changes are isolated `contract:` commits cherry-picked to `main` first.
+Why: lets 3–4 Claude sessions build at once without merge conflicts or blocking on each other.
+Rejected: building sequentially (slow); parallel work without contracts (merge conflicts, incompatible assumptions).
+
+## D-014 · 2026-12-08 · Tooling: Vitest, Playwright, Biome, GitHub Actions
+Status: active
+Decision: Vitest unit tests sit next to the source; Playwright e2e runs on Chromium with a fake engine; Biome handles lint and format;
+CI runs `pnpm check`, the build and the e2e smoke test.
+Why: native to Vite, fast, and one tool for lint and format. The fake engine makes UI tests deterministic.
+Rejected: Jest (ESM friction under Vite); ESLint + Prettier (two tools and more config).
+
+## D-015 · 2026-12-08 · Working-style defaults
+Status: active
+Decision: Claude asks before big changes (contracts, new deps, scope, deleting work); otherwise it acts and reports.
+Explanations stay brief, with the why for non-obvious choices.
+Why: defaults chosen at kickoff without an interview. The user can change them in CLAUDE.md at any time.
+Rejected: asking before every file change (slow); fully silent autonomy (risky on contracts).
+
+## D-016 · 2026-12-08 · CSS Modules with theme tokens
+Status: active
+Decision: component styles are CSS Modules next to the component. Colors, spacing and type are CSS custom properties in `ui/common/theme.css`. The theme is dark.
+Why: built into Vite (no dependency), styles scoped per feature folder (no cross-stream collisions), and theming stays easy.
+Rejected: Tailwind (long class strings in a canvas-like UI; another tool); CSS-in-JS (runtime cost, extra dependency).
+
+## D-017 · 2026-12-08 · At most 4 tracks, at most 1 chord track
+Status: active
+Decision: a sketch has 1–4 tracks, of which at most one is a chord track. The chord lane always shows that track.
+Why: principle 3 (small on purpose). One chord track gives a single, clear harmonic context for ghosts, auto-bass and Roman numerals.
+A second chord layer can be made with Bake.
+Rejected: unlimited tracks (that's a DAW); multiple chord tracks (an ambiguous harmonic context and a more complex lane UI).
+
+## D-018 · 2026-12-08 · How project memory is organized
+Status: active
+Decision: `CLAUDE.md` holds the always-loaded brief. `docs/` holds the stable references (PRODUCT, ARCHITECTURE, PLAN,
+this log, specs). `notes/` holds session memory (NEXT, the recent DECISIONS, append-only HISTORY), and only the hub edits it.
+Streams keep their own `notes/streams/<ID>.md` instead.
+Why: decisions and progress survive between sessions without bloating every session's context, and parallel streams never conflict on shared notes.
+Rejected: everything in CLAUDE.md (too long, loaded every time); a recent-decisions list only (older reasoning would be lost).

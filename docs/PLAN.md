@@ -1,0 +1,306 @@
+# IDEAW — Build plan
+
+Strategy: **contract-first, then parallel worktrees.** One short serial milestone (M0) fixes the contracts
+([ARCHITECTURE.md §4](ARCHITECTURE.md#4-contracts-written-in-m0-changing-one-is-a-contract-change)) and ships stubs.
+After that, independent **streams** run at the same time, each in its own git worktree and branch, each owning its folders.
+A **hub** session on `main` merges streams and keeps the shared notes.
+
+## Status board (hub updates this; streams don't edit it)
+
+| Phase | Stream | Branch | Status |
+|---|---|---|---|
+| 0 | **0 Foundation** | `ws/0-foundation` | not started |
+| 1 | **A Chords** (theory + chord lane) | `ws/a-chords` | blocked on M0 |
+| 1 | **B Engine** (audio) | `ws/b-engine` | blocked on M0 |
+| 1 | **C Piano roll** | `ws/c-pianoroll` | blocked on M0 |
+| 1 | **D Shell** (layout, transport, tracks, undo) | `ws/d-shell` | blocked on M0 |
+| 2 | **E Sketchbook** (persistence) | `ws/e-sketchbook` | blocked on M1 |
+| 2 | **F Export** (MIDI, WAV) | `ws/f-export` | blocked on M1 |
+| 2 | **G Live input** (keyboard, MIDI, record) | `ws/g-input` | blocked on M1 |
+| 2 | **H Harmony helpers** (romans, patterns, auto-bass) | `ws/h-harmony` | blocked on M1 |
+| 2 | **I Melody helpers** (ghosts, scale snap, tools) | `ws/i-melody` | blocked on M1 |
+
+Statuses: `not started` → `in progress` → `ready to merge` → `merged`, or `blocked on X`.
+
+## Milestones
+
+| M | Name | Demo when done | Streams |
+|---|---|---|---|
+| **M0** | Foundation | `pnpm dev` shows the layout with placeholders; contracts are reviewed; CI is green | 0 (serial) |
+| **M1** | First sound | Flows **F1–F3**: type chords, draw a melody, hear the loop, undo | A, B, C, D (parallel), then integration |
+| **M2** | Keep it | Flows **F4–F5**: autosave, sketchbook, MIDI/WAV export | E, F (parallel) |
+| **M3** | Faster ideas | Flow **F6**, plus Roman numerals, chord patterns, auto-bass, chord-tone ghosts, scale snap | G, H, I (parallel) |
+
+Phase 2 streams (E–I) are independent of each other and can all start once M1 merges.
+For one person reviewing, **run 2–3 streams at a time**: E+F first (protects ideas), then G+H+I.
+
+```
+M0 ──┬─ A chords ────┐
+     ├─ B engine ────┤
+     ├─ C pianoroll ─┼─ M1 integration ──┬─ E sketchbook ─┐
+     └─ D shell ─────┘                   ├─ F export ─────┴─ M2
+                                         ├─ G input ──────┐
+                                         ├─ H harmony ────┼─ M3
+                                         └─ I melody ─────┘
+```
+
+---
+
+## Ownership (who may write where)
+
+A stream writes **only** inside the paths it owns, plus its own `notes/streams/<ID>.md`. It may *read* and *call* anything,
+through public `index.ts` entry points. Once a stream merges, its folders become free for the next phase's owner.
+
+| Stream | Owns (write) |
+|---|---|
+| 0 | everything (initial skeleton) |
+| A | `src/theory/**`, `src/ui/chords/**`, `docs/specs/chord-text.md` |
+| B | `src/engine/**` |
+| C | `src/ui/pianoroll/**` |
+| D | `src/ui/shell/**`, `src/ui/tracks/**`, `src/ui/common/**`, `src/store/history.ts` (+ its tests) |
+| E | `src/persistence/**`, `src/ui/sketchbook/**` |
+| F | `src/io/**`, `src/engine/offline.ts`, plus the Export menu inside `src/ui/shell/ExportMenu.tsx` |
+| G | `src/input/**`, `src/ui/shell/RecordButton.tsx` |
+| H | `src/theory/**`, `src/ui/chords/**` |
+| I | `src/ui/pianoroll/**` |
+| Hub only | `src/model/**`, `src/app/**`, `package.json`, the lockfile, CI, `docs/*` (except specs), `notes/*.md` |
+
+Hub-only files change through small **contract commits** on `main` (see Merge rules). M0 pre-wires every placeholder
+into `App.tsx`, so streams replace their own component files and never need to touch `App.tsx`.
+
+## Merge rules
+
+1. **`main` is always green**: `pnpm check` and `pnpm test:e2e` pass. A stream rebases on `main` and re-runs both before it says "ready to merge".
+2. **Contract change** (anything hub-only: model types, an interface, deps, `App.tsx`): the stream writes the change as **one
+   isolated commit** prefixed `contract:` and stops to tell the user. The hub cherry-picks it to `main` (and logs a decision
+   if it isn't trivial), then the other active streams rebase. Never let a contract change ride inside a big feature merge.
+3. **New dependency** = a contract change. Most are installed in M0 already.
+4. **Merge order inside a phase doesn't matter** thanks to ownership. Merge whatever is ready, one at a time, and run the checks after each.
+5. **The hub does the bookkeeping at merge**: it folds `notes/streams/<ID>.md` into `notes/HISTORY.md` (one entry), gives the stream's
+   proposed decisions D-numbers in `docs/DECISION-LOG.md` and adds them to `notes/DECISIONS.md`, updates `notes/NEXT.md` and the
+   status board, and sets the stream file's status to `merged` (it stays as an archive).
+
+## How to run a stream
+
+**Locally (git worktrees):**
+
+```bash
+# from the main checkout (the hub)
+git worktree add ../ideaw-a-chords -b ws/a-chords main
+cd ../ideaw-a-chords && pnpm install && claude
+# ... when merged:
+git worktree remove ../ideaw-a-chords && git branch -d ws/a-chords
+```
+
+**Claude Code on the web / cloud:** one session per stream. The branch name may be assigned automatically;
+write it into the stream file and the status board.
+
+**Kickoff prompt for a stream session** (paste it as the first message):
+
+> You are working on stream **\<ID\> \<name\>** of IDEAW. Read `docs/PLAN.md` (your stream section, Ownership,
+> Merge rules), `docs/ARCHITECTURE.md` and `notes/streams/<ID>.md` (create it from the template in PLAN.md if it's missing).
+> Write only inside your owned paths. For anything outside them, use the contracts, stubs and fakes as they are.
+> If a contract must change, make an isolated `contract:` commit and stop to tell me.
+> Done = the checklist is done, `pnpm check` and `pnpm test:e2e` are green after a rebase on main, and the stream file
+> is updated (status, proposed decisions, handoff notes).
+
+**Stream file template**: `notes/streams/<ID>.md`
+
+```markdown
+# Stream <ID>: <name>
+Branch: ws/<…> · Started: YYYY-MM-DD · Status: in progress | ready to merge | merged
+
+## Checklist
+(copied from PLAN.md; tick as you go)
+
+## Log
+- YYYY-MM-DD: what was done, what state it is in
+
+## Proposed decisions (the hub numbers them at merge)
+- <decision>. Why: … Rejected: …
+
+## Contract change requests
+- none
+
+## Handoff / known issues
+- …
+```
+
+---
+
+## Phase 0: Foundation (serial, about 1 session)
+
+**Goal:** a skeleton where every stream can work without waiting on another.
+
+- [ ] Scaffold Vite + React + TypeScript with pnpm. `tsconfig` strict + `noUncheckedIndexedAccess`; path alias `@/` → `src/`.
+- [ ] Install all planned runtime deps: `react react-dom zustand immer tone tonal idb-keyval @tonejs/midi nanoid`.
+- [ ] Tooling: Biome (lint + format), Vitest (Node env for pure modules, jsdom where needed), Playwright (Chromium, `webServer: pnpm dev`).
+- [ ] Scripts: `dev`, `build`, `preview`, `test`, `test:e2e`, `format`, and `check` (= `tsc --noEmit && biome check && vitest run`).
+- [ ] CI: `.github/workflows/ci.yml` runs `pnpm check`, `pnpm build` and the e2e smoke test on push.
+- [ ] `src/model/`: `types.ts` (exactly ARCHITECTURE §4.1), `constants.ts`, `factories.ts` (default sketch per PRODUCT.md), `time.ts`, `ops.ts`, `migrations.ts`, all with tests.
+- [ ] `src/theory/`: public API types per §4.2; **naive stub** (free mode, triads, root position at octave 4) using `tonal`; real `scalePitchClasses` and `pitchName`.
+- [ ] `src/engine/`: `types.ts` per §4.3; `createFakeEngine()`; a `createToneEngine()` **stub** that plays block notes with one `PolySynth` (enough to hear something).
+- [ ] `src/store/`: the store per §4.4, with actions delegating to `model/ops`; history as a working minimal stack (stream D finishes coalescing and gestures).
+- [ ] `src/ui/common/`: `EngineProvider` + `useEngine()`, `theme.css` tokens (dark), a few primitives.
+- [ ] Placeholders, each exported from its owner's folder: `ui/shell/AppLayout`, `ui/shell/TransportBar` (working Play/Stop), `ui/tracks/TrackList`, `ui/chords/ChordLane` (plain textarea bound to `setChordText`), `ui/pianoroll/PianoRoll` (lists notes as text), `ui/sketchbook/SketchbookPanel`.
+- [ ] `src/app/`: `App.tsx` composes the placeholders; wiring: `store → engine.setSketch`; temporary `localStorage` save/restore of the current sketch; `?engine=fake` switch for e2e.
+- [ ] `tests/architecture.test.ts` (import rules) and `tests/e2e/smoke.spec.ts` (app loads, all regions render, Play toggles state).
+- [ ] `notes/streams/` set up; status board updated.
+
+**Acceptance:** `pnpm dev` shows the layout, and Space plays a stub `C Am F G` loop. `pnpm check` and the e2e smoke test are green, and so is CI.
+**Gate:** the user reviews `src/model/types.ts`, `src/engine/types.ts` and `src/theory/index.ts` before any Phase 1 stream starts.
+
+---
+
+## Phase 1: First sound (4 parallel streams)
+
+### Stream A: Chords (theory + chord lane)
+
+Owns `src/theory/**`, `src/ui/chords/**`, `docs/specs/chord-text.md`. Size: M (1–2 sessions).
+
+- [ ] Tokenizer and parser per spec §1–§3 and §5 (free/bar mode, holds, rests, `%`, comments, slash chords, alias table → `tonal`).
+- [ ] Errors with `src` ranges; never throws; an invalid slot becomes a rest.
+- [ ] `voiceProgression` per spec §6 rules 1–5 (`block` pattern only).
+- [ ] `renderChordTrack`: parse, voice, loop-fill or truncate, deterministic ids, memoized on `(text, voicing, key, beatsPerBar, lengthBars)`.
+- [ ] Table-driven tests: every example in spec §7 (1–12) plus the voicing fixtures, extended with 7th, slash and extended chords.
+- [ ] `ChordLane` UI: monospace text input with inline error underlines (overlay) and a tooltip message; chord blocks row aligned to `store.view`; "loop is N bars, progression is M: extend?" hint; Bake button (`bakeChordTrack`).
+- [ ] Voicing controls: octave −/+ and a bass on/off toggle.
+- [ ] Shortcut target: pressing <kbd>C</kbd> focuses the input (stream D's registry calls an exported `focusChordInput()`).
+
+**Done:** F2 works against the fake engine in e2e; all fixtures pass; a listening check of the default progression sounds smooth.
+
+### Stream B: Engine (audio)
+
+Owns `src/engine/**`. Size: M–L (2 sessions).
+
+- [ ] Pure `buildSchedule(sketch)`: note tracks plus `renderChordTrack` for chord tracks, mute/solo logic, notes clipped to the loop. Fully unit-tested.
+- [ ] `createToneEngine()` implementing every `AudioEngine` method except `renderOffline` (stub it; stream F may finish it).
+- [ ] Transport: `Tone.Transport.PPQ = 480`, BPM from the sketch, loop `[0, loopTicks)`, play from start, stop releases everything.
+- [ ] Live `setSketch` while playing (ARCHITECTURE §6): no stop, no stuck notes, edits heard within one bar.
+- [ ] Per-track `Tone.Channel` (volume/mute/solo), master limiter.
+- [ ] 5 instrument presets (`keys`, `pad`, `pluck`, `lead`, `bass`) as factories, tuned to sound pleasant by default.
+- [ ] Metronome (accent on beat 1), `previewNote`, `startNote`/`stopNote`, `getPositionTicks`, state events.
+- [ ] `?debug=engine` dev page or panel: buttons to play each preset and a test pattern.
+
+**Done:** the listening checklist passes; `buildSchedule` tests are green; the fake and real engines are interchangeable.
+
+### Stream C: Piano roll
+
+Owns `src/ui/pianoroll/**`. Size: L (2 sessions).
+
+- [ ] Pure geometry module: tick↔x and pitch↔y conversion, snap, hit-testing (body vs. right-edge resize handle). Unit-tested.
+- [ ] SVG rendering (D-009): piano key gutter, rows (black keys shaded, in-key rows highlighted via `scalePitchClasses`), bar/beat/grid lines, notes, loop-end marker, dimmed notes past the loop.
+- [ ] Interactions: click empty = add a note (last used length, default = snap) and audition it; drag body = move (time + pitch, snapped); drag edge = resize; click = select; <kbd>Shift</kbd>-click = toggle; drag on empty = rubber-band select; double-click or <kbd>Del</kbd> = delete.
+- [ ] Keys: <kbd>↑</kbd><kbd>↓</kbd> (<kbd>⇧</kbd> for octave), <kbd>←</kbd><kbd>→</kbd> nudge, <kbd>Ctrl/⌘ D</kbd> duplicate after the selection, <kbd>Ctrl/⌘ A</kbd> select all.
+- [ ] Snap selector (1/4, 1/8, 1/16, 1/8T); horizontal zoom through `store.view`; vertical scroll (default centered by track: melody around C5, bass around C2).
+- [ ] `beginGesture`/`endGesture` around every drag (one undo step per gesture).
+- [ ] Playhead: rAF loop reading `engine.getPositionTicks()`, moving one element directly.
+- [ ] Local view state (`viewState.ts`): selection, snap, vertical scroll, last note length.
+
+**Done:** F3 passes in e2e (add, move, resize, delete, undo), and editing 200 notes still feels instant.
+
+### Stream D: Shell (layout, transport, tracks, undo)
+
+Owns `src/ui/shell/**`, `src/ui/tracks/**`, `src/ui/common/**`, `src/store/history.ts`. Size: M (1–2 sessions).
+
+- [ ] Visual direction first: use the `frontend-design` skill to set theme tokens and the look of one track row and the transport, then build.
+- [ ] `AppLayout` per the PRODUCT.md screen layout (CSS grid; the chord lane is always visible; the piano roll fills the rest).
+- [ ] `TransportBar`: play/stop (first click calls `engine.unlock()`), BPM (number input + drag), meter 3/4 or 4/4, loop length (1/2/4/8/16/32), key (tonic + mode), metronome toggle, sketch name (inline rename).
+- [ ] `TrackList`: select, rename, instrument select, volume slider, M/S, add track (note or chord, respecting limits), remove (undoable).
+- [ ] Shortcut registry (`shortcuts.ts`): one keydown listener, ignored inside text inputs (except <kbd>Esc</kbd>), with the PRODUCT.md table wired up for the actions that exist (other streams register theirs).
+- [ ] `store/history.ts`: gesture grouping, `setChordText` coalescing (1 s, same track), cap 100, `canUndo`/`canRedo`. Fully unit-tested.
+- [ ] Shared primitives in `ui/common`: Button, Toggle, Slider, Select, NumberDrag, icons.
+
+**Done:** F1 passes in e2e; every transport and track control changes the sound (fake-engine assertions plus a listening check); undo/redo tests are green.
+
+### M1 integration (hub, about half a session)
+
+- [ ] Merge A, B, C and D (rebase, check, e2e after each).
+- [ ] Replace the M0 stubs that are left; delete dead placeholder code.
+- [ ] e2e: F1, F2 and F3 end-to-end against the fake engine.
+- [ ] Run the **listening checklist** (below) with the real engine.
+- [ ] Log decisions and update HISTORY, NEXT and the status board.
+
+---
+
+## Phase 2: Keep it and faster ideas (5 independent streams)
+
+### Stream E: Sketchbook (M2)
+
+Owns `src/persistence/**`, `src/ui/sketchbook/**`. Size: M.
+
+- [ ] `sketchbook` API per ARCHITECTURE §4.5 on `idb-keyval`; `migrate()` on load; remembers the last-opened sketch.
+- [ ] `startAutosave` (debounce 500 ms, flush on `visibilitychange`/`pagehide`); a one-time import of the M0 `localStorage` sketch.
+- [ ] Sketchbook panel: list (name, key, BPM, "edited 3 min ago"), open, new (<kbd>Alt N</kbd>), duplicate as a variation, rename, delete with undo-toast.
+- [ ] JSON export of one sketch or all, and JSON import (validate + migrate).
+- [ ] Tests: persistence against `fake-indexeddb`; e2e for F4 (edit, reload, same state).
+
+### Stream F: Export (M2)
+
+Owns `src/io/**`, `src/engine/offline.ts`, `src/ui/shell/ExportMenu.tsx`. Size: S–M.
+
+- [ ] MIDI: one track per sketch track (chord tracks baked with `renderChordTrack`), tempo and meter meta events, track names, General MIDI program hints. File name `<sketch name>.mid`.
+- [ ] WAV: `engine.renderOffline(sketch, loops)` (implemented in `engine/offline.ts`, reusing the instrument factories) → 16-bit/44.1 kHz WAV encoder → download. Loop count option (1, 2, 4).
+- [ ] Copy the chord text to the clipboard (one click).
+- [ ] Export menu (<kbd>Ctrl/⌘ E</kbd>).
+- [ ] Tests: MIDI round trip (write with `@tonejs/midi`, read back, compare notes/ticks/tempo); WAV header and length tests. Manual: F5 in a real DAW.
+
+### Stream G: Live input (M3)
+
+Owns `src/input/**`, `src/ui/shell/RecordButton.tsx`. Size: M.
+
+- [ ] Computer keyboard as an instrument (two rows, `A`…`K` = white keys, `W E T Y U` = black keys, `Z`/`X` = octave down/up) playing the selected track via `startNote`/`stopNote`. Active only when "keys mode" is toggled, so it doesn't fight shortcuts.
+- [ ] Web MIDI input (where supported): device picker, note on/off, velocity.
+- [ ] Recording: arm with <kbd>R</kbd>, a one-bar count-in, record while looping, quantize to the piano roll snap on commit (one undo step per take), with an overdub merge.
+- [ ] Tests: pure recorder (events → quantized notes); e2e with simulated key events.
+
+### Stream H: Harmony helpers (M3)
+
+Owns `src/theory/**`, `src/ui/chords/**`. Size: M.
+
+- [ ] Roman numerals per spec §4 (fixtures 13–16, and more).
+- [ ] Chord rhythm patterns `arp-up` and `pulse-8` (spec §6.6) plus a pattern selector in the chord lane.
+- [ ] Auto-bass: `generateBass(progression, style)` with styles root-whole, root-8ths and root-fifth; a "Fill bass from chords" action targeting a note track (one undo step).
+- [ ] Chord suggestions (small): typing `?` as a slot shows 3 common next chords in the key.
+- [ ] Tests: fixtures for each feature.
+
+### Stream I: Melody helpers (M3)
+
+Owns `src/ui/pianoroll/**`. Size: M.
+
+- [ ] Chord-tone ghosts: under each chord's time span, rows that are chord tones get tinted (from `parseProgression` events).
+- [ ] Scale snap toggle: new or moved notes snap to the nearest in-key pitch.
+- [ ] Melody tools on a selection: transpose by a scale step, reverse, invert around the first note, double/halve the durations, "repeat to fill the loop".
+- [ ] Note length presets and "draw mode" (click-drag paints notes at the snap length).
+- [ ] Tests: pure tool functions; e2e for scale snap.
+
+---
+
+## Backlog (phase 3, unordered; promote to a stream when wanted)
+
+Drum track (a step grid; needs a contract change: a new `kind: 'drums'`) · sampled piano preset · swing and humanize ·
+A/B variations inside one sketch · share via URL (compressed sketch in the hash) · PWA install and offline ·
+tap tempo · velocity lane · "random idea" generator (progression + motif in a key) · touch-friendly layout ·
+recent-sketch quick switcher (<kbd>Ctrl/⌘ K</kbd>).
+
+## Listening checklist (run at every milestone with the real engine)
+
+- [ ] No click or gap at the loop seam, at 60 and at 180 BPM.
+- [ ] Stop releases everything (no stuck notes), including stopping mid-chord and while dragging a note.
+- [ ] Editing chord text while playing changes the sound within one bar, with no dropout.
+- [ ] Changing BPM while playing stays in time.
+- [ ] Mute and solo combinations behave as expected; volume changes are smooth (no zipper noise).
+- [ ] Note preview on click in the piano roll is immediate (it feels under 30 ms).
+- [ ] The master doesn't clip with all four tracks at full volume.
+- [ ] The default sketch sounds pleasant enough to want to keep going.
+
+## Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Rebuilding parts while playing glitches | Rebuild at the current position and release orphans; fall back to swapping at the next bar. Listening checklist. |
+| Autoplay policy blocks audio | `unlock()` on the first Play click; show a "click to enable audio" state while `locked`. |
+| Scope creep toward a "real DAW" | Principle 3 plus the out-of-scope list; new ideas go to the Backlog, not into code. |
+| Contract churn breaks parallel streams | M0 review gate; isolated `contract:` commits; the hub rebases active streams right away. |
+| Gaps in `tonal`'s symbol coverage | Our own alias table plus spec fixtures; unknown symbols degrade to rests with errors. |
+| Merge conflicts in shared notes | Streams write only `notes/streams/<ID>.md`; only the hub edits the shared notes. |
