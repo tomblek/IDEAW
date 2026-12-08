@@ -23,6 +23,12 @@ interface TrackNode {
 }
 
 export function createToneEngine(): AudioEngine {
+  // `?debug=engine` shows an audition panel (src/engine/debug.ts); loaded lazily, dev use only.
+  if (
+    typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('debug') === 'engine'
+  )
+    void import('./debug').then((m) => m.mountEngineDebug());
   const listeners = new Set<(s: EngineState) => void>();
   let state: EngineState = 'locked';
   let unlocking: Promise<void> | null = null;

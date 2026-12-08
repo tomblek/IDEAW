@@ -20,7 +20,7 @@ function keys(): Instrument {
       envelope: { attack: 0.006, decay: 0.9, sustain: 0.25, release: 0.9 },
       modulation: { type: 'sine' },
       modulationEnvelope: { attack: 0.004, decay: 0.45, sustain: 0.05, release: 0.5 },
-      volume: -14,
+      volume: -9,
     },
   });
   const filter = new Tone.Filter({ type: 'lowpass', frequency: 5200, Q: 0.5 });
@@ -36,7 +36,7 @@ function pad(): Instrument {
     options: {
       oscillator: { type: 'fatsawtooth', count: 3, spread: 22 },
       envelope: { attack: 0.5, decay: 0.4, sustain: 0.85, release: 1.6 },
-      volume: -22,
+      volume: -19,
     },
   });
   const filter = new Tone.Filter({ type: 'lowpass', frequency: 1500, Q: 0.7, rolloff: -24 });
@@ -52,7 +52,7 @@ function pluck(): Instrument {
     options: {
       oscillator: { type: 'triangle' },
       envelope: { attack: 0.002, decay: 0.32, sustain: 0, release: 0.35 },
-      volume: -10,
+      volume: -14,
     },
   });
   const filter = new Tone.Filter({ type: 'lowpass', frequency: 4200, Q: 0.4 });
@@ -80,11 +80,11 @@ function lead({ polyphonic }: InstrumentOptions): Instrument {
     const synth = new Tone.PolySynth({
       voice: Tone.MonoSynth,
       maxPolyphony: 8,
-      options: { ...LEAD, volume: -20 },
+      options: { ...LEAD, volume: -23 },
     });
     return polyInstrument(synth, synth);
   }
-  const synth = new Tone.MonoSynth({ ...LEAD, portamento: 0.03, volume: -13 });
+  const synth = new Tone.MonoSynth({ ...LEAD, portamento: 0.03, volume: -17 });
   return monoInstrument(synth, synth);
 }
 
@@ -108,11 +108,11 @@ function bass({ polyphonic }: InstrumentOptions): Instrument {
     const synth = new Tone.PolySynth({
       voice: Tone.MonoSynth,
       maxPolyphony: 8,
-      options: { ...BASS, volume: -17 },
+      options: { ...BASS, volume: -19 },
     });
     return polyInstrument(synth, synth);
   }
-  const synth = new Tone.MonoSynth({ ...BASS, volume: -10 });
+  const synth = new Tone.MonoSynth({ ...BASS, volume: -13 });
   return monoInstrument(synth, synth);
 }
 
