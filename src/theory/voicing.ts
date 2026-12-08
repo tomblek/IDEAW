@@ -1,5 +1,5 @@
 // ChordEvents → notes (spec §6). Deterministic: the same input always gives the same notes.
-import type { Midi, Note, PitchClass, Voicing } from '@/model';
+import { type Midi, type Note, type PitchClass, PPQ, type Tick, type Voicing } from '@/model';
 import type { ChordEvent } from './types';
 
 const MAX_UPPER_VOICES = 4;
@@ -125,7 +125,33 @@ export function bassPitch(event: ChordEvent): Midi {
   return BASS_LOW + mod12(pc - BASS_LOW);
 }
 
-/** Notes (without ids) for a progression played once. `pattern` other than `block` is stream H's. */
+const EIGHTH = PPQ / 2;
+
+/** Spec §6 rule 6: the upper voices of one event as notes, shaped by the pattern. */
+function patternNotes(
+  voices: Midi[],
+  start: Tick,
+  duration: Tick,
+  pattern: Voicing['pattern'],
+): Omit<Note, 'id'>[] {
+  const note = (pitch: Midi, at: Tick, len: Tick): Omit<Note, 'id'> => ({
+    pitch,
+    start: at,
+    duration: len,
+    velocity: UPPER_VELOCITY,
+  });
+  if (pattern === 'block') return voices.map((p) => note(p, start, duration));
+  const out: Omit<Note, 'id'>[] = [];
+  const sorted = [...voices].sort((a, b) => a - b);
+  for (let i = 0, at = start; at < start + duration; i++, at += EIGHTH) {
+    const len = Math.min(EIGHTH, start + duration - at);
+    if (pattern === 'pulse-8') for (const p of sorted) out.push(note(p, at, len));
+    else if (sorted.length > 0) out.push(note(sorted[i % sorted.length] ?? 0, at, len));
+  }
+  return out;
+}
+
+/** Notes (without ids) for a progression played once; the bass always plays the full event. */
 export function voiceProgression(events: ChordEvent[], voicing: Voicing): Omit<Note, 'id'>[] {
   const center = centerPitch(voicing);
   const min = center - RANGE_BELOW_CENTER;
@@ -148,14 +174,7 @@ export function voiceProgression(events: ChordEvent[], voicing: Voicing): Omit<N
         velocity: BASS_VELOCITY,
       });
     }
-    for (const pitch of voices) {
-      notes.push({
-        pitch,
-        start: event.start,
-        duration: event.duration,
-        velocity: UPPER_VELOCITY,
-      });
-    }
+    notes.push(...patternNotes(voices, event.start, event.duration, voicing.pattern));
   }
   return notes;
 }

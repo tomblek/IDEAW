@@ -1,8 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loopTicks, PPQ } from '@/model';
 import { useApp } from '@/store';
-import { type ChordEvent, parseProgression, voiceProgression } from '@/theory';
-import { Button, registerFocusTarget, useEngine } from '@/ui/common';
+import {
+  BASS_STYLES,
+  type BassStyle,
+  type ChordEvent,
+  generateBass,
+  loopNotes,
+  parseProgression,
+  placeholders,
+  suggestNext,
+  voiceProgression,
+} from '@/theory';
+import { Button, registerFocusTarget, Select, useEngine } from '@/ui/common';
+import { bassTarget } from './bassFill';
 import { ChordBlocks } from './ChordBlocks';
 import styles from './ChordLane.module.css';
 import { ChordPicker } from './ChordPicker';
@@ -12,6 +23,20 @@ import { appendChord, removeChord, replaceChord } from './chordText';
 const MIN_OCTAVE = 2;
 const MAX_OCTAVE = 6;
 const PREVIEW_TICKS = 2 * PPQ;
+const PATTERNS = [
+  { value: 'block', label: 'Block' },
+  { value: 'arp-up', label: 'Arp up' },
+  { value: 'pulse-8', label: 'Pulse 8ths' },
+] as const;
+const BASS_LABELS: Record<BassStyle, string> = {
+  'root-whole': 'Root, whole',
+  'root-8ths': 'Root, 8ths',
+  'root-fifth': 'Root + 5th',
+};
+const BASS_OPTIONS: Array<{ value: BassStyle; label: string }> = BASS_STYLES.map((value) => ({
+  value,
+  label: BASS_LABELS[value],
+}));
 const PICKER_KEY = 'ideaw.chordPicker';
 
 function readPickerOpen(): boolean {
@@ -26,11 +51,23 @@ export function ChordLane() {
   const track = useApp((s) => s.sketch.tracks.find((t) => t.kind === 'chords'));
   const sketch = useApp((s) => s.sketch);
   const view = useApp((s) => s.view);
-  const { setChordText, updateTrack, bakeChordTrack, setSketchProps } = useApp((s) => s.actions);
+  const selectedTrackId = useApp((s) => s.selectedTrackId);
+  const {
+    setChordText,
+    updateTrack,
+    bakeChordTrack,
+    setSketchProps,
+    addNotes,
+    deleteNotes,
+    beginGesture,
+    endGesture,
+  } = useApp((s) => s.actions);
   const engine = useEngine();
   const input = useRef<HTMLTextAreaElement>(null);
   const [selected, setSelected] = useState<readonly [number, number] | null>(null);
   const [pickerOpen, setPickerOpen] = useState(readPickerOpen);
+  const [caret, setCaret] = useState(0);
+  const [bassStyle, setBassStyle] = useState<BassStyle>('root-whole');
 
   // The shell's `C` shortcut focuses this by name (ui features can't import each other).
   useEffect(() => registerFocusTarget('chords', () => input.current?.focus()), []);
@@ -54,6 +91,36 @@ export function ChordLane() {
     ? progression.events.find((e) => e.src[0] === selected[0] && e.src[1] === selected[1])
     : undefined;
   const toolong = progression.bars > sketch.lengthBars && progression.bars <= 32;
+
+  // `?` slots (stream H): the one under the caret, else the first, offers three next chords in the key.
+  const holes = placeholders(text);
+  const hole = holes.find((h) => h[0] <= caret && caret <= h[1]) ?? holes[0];
+  const prevChord = hole
+    ? ([...progression.events].reverse().find((e) => e.src[1] <= hole[0]) ?? null)
+    : null;
+  const suggestions = hole ? suggestNext(prevChord, sketch.key) : [];
+  const fillTarget = bassTarget(sketch.tracks, selectedTrackId);
+
+  function pickSuggestion(symbol: string) {
+    if (!hole) return;
+    audition(symbol);
+    setChordText(trackId, replaceChord(text, hole, symbol));
+    input.current?.focus();
+  }
+
+  /** Replace the target's notes with a bass line from the chords: one undo step. */
+  function fillBass() {
+    if (!fillTarget) return;
+    const once = generateBass(progression, bassStyle);
+    const notes = loopNotes(once, progression.bars * barTicks, loopTicks(sketch));
+    beginGesture();
+    deleteNotes(
+      fillTarget.id,
+      fillTarget.notes.map((n) => n.id),
+    );
+    addNotes(fillTarget.id, notes);
+    endGesture();
+  }
 
   function audition(symbol: string) {
     const { events } = parseProgression(symbol, { beatsPerBar });
@@ -123,6 +190,7 @@ export function ChordLane() {
         errors={progression.errors}
         selected={selectedEvent ? selectedEvent.src : null}
         onChange={(t) => setChordText(trackId, t)}
+        onCaret={setCaret}
         inputRef={input}
       />
       <ul className={styles.errors} data-testid="chord-errors">
@@ -130,6 +198,22 @@ export function ChordLane() {
           <li key={`${e.src[0]}:${e.message}`}>{e.message}</li>
         ))}
       </ul>
+
+      {hole && (
+        <div className={styles.suggest} data-testid="chord-suggest">
+          <span className={styles.hint}>Next chord?</span>
+          {suggestions.map((symbol, i) => (
+            <Button
+              key={symbol}
+              data-testid={`suggest-${i}`}
+              title={`Replace ? with ${symbol}`}
+              onClick={() => pickSuggestion(symbol)}
+            >
+              {symbol}
+            </Button>
+          ))}
+        </div>
+      )}
 
       <div className={styles.toolbar}>
         <Button
@@ -159,6 +243,14 @@ export function ChordLane() {
         >
           Bass
         </Button>
+        <Select
+          compact
+          label="Chord rhythm pattern"
+          testId="pattern-select"
+          value={voicing.pattern}
+          options={PATTERNS}
+          onChange={(pattern) => setVoicing({ pattern })}
+        />
         <Button
           data-testid="picker-toggle"
           pressed={pickerOpen}
@@ -166,6 +258,26 @@ export function ChordLane() {
           onClick={togglePicker}
         >
           Pick
+        </Button>
+        <Select
+          compact
+          label="Bass style"
+          testId="bass-style"
+          value={bassStyle}
+          options={BASS_OPTIONS}
+          onChange={(v: BassStyle) => setBassStyle(v)}
+        />
+        <Button
+          data-testid="bass-fill"
+          disabled={!fillTarget}
+          title={
+            fillTarget
+              ? `Replace the notes of "${fillTarget.name}" with a bass line from these chords (undoable)`
+              : 'Add a note track first'
+          }
+          onClick={fillBass}
+        >
+          Fill bass
         </Button>
         <Button
           data-testid="chord-bake"

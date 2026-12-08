@@ -163,3 +163,11 @@
   margin-left: 8px;
   color: var(--text-dim);
 }
+
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}

@@ -5,6 +5,8 @@ import type { ChordEvent, ParseError, Progression } from './types';
 
 const MAX_SLOTS_PER_BAR = 16;
 const REST = /^(?:_|n\.?c\.?)$/i;
+/** A `?` slot asks for suggestions (stream H); until it is filled it sounds as a rest. */
+const PLACEHOLDER = '?';
 
 interface Token {
   text: string;
@@ -51,6 +53,13 @@ function splitBars(items: Item[]): Token[][] {
   }
   if (current.length > 0) bars.push(current);
   return bars;
+}
+
+/** Character ranges of the `?` slots (not inside comments or longer tokens). */
+export function placeholders(text: string): Array<[number, number]> {
+  return tokenize(text).flatMap((it) =>
+    !it.bar && it.token.text === PLACEHOLDER ? [it.token.src] : [],
+  );
 }
 
 export function parseProgression(text: string, ctx: { beatsPerBar: 3 | 4 }): Progression {
@@ -109,7 +118,7 @@ export function parseProgression(text: string, ctx: { beatsPerBar: 3 | 4 }): Pro
         if (open) open.duration = slotEnd - open.start;
         return;
       }
-      if (REST.test(token.text)) {
+      if (REST.test(token.text) || token.text === PLACEHOLDER) {
         open = null;
         return;
       }
