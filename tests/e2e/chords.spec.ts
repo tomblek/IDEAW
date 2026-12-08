@@ -14,6 +14,7 @@ const calls = (page: Page, name: string) =>
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?engine=fake');
+  await expect(page.getByTestId('app-layout')).toBeVisible(); // boot is async (IndexedDB)
 });
 
 test('F2 typing: chord blocks follow the text and a bad chord is flagged', async ({ page }) => {

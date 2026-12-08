@@ -1,12 +1,14 @@
 import { StrictMode } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { type AudioEngine, createFakeEngine, createToneEngine } from '@/engine';
 import { createInput } from '@/input';
+import { bootSketchbook } from '@/persistence';
 import { useApp } from '@/store';
 import { EngineProvider } from '@/ui/common';
+import { SketchbookProvider } from '@/ui/sketchbook';
 import '@/ui/common/theme.css';
 import { App } from './App';
-import { loadLocalSketch, startLocalSave } from './localSave';
 import { wireEngineToStore } from './wiring';
 
 declare global {
@@ -19,10 +21,9 @@ declare global {
 const useFake = new URLSearchParams(location.search).get('engine') === 'fake';
 const engine: AudioEngine = useFake ? createFakeEngine() : createToneEngine();
 
-const saved = loadLocalSketch();
-if (saved) useApp.getState().actions.loadSketch(saved);
+// Open the last sketch (importing the M0 localStorage one once) and start autosave, before the first render.
+const { service } = await bootSketchbook(useApp);
 wireEngineToStore(engine, useApp);
-startLocalSave(useApp);
 // Live input: computer keyboard and Web MIDI play the selected track; R records into it (stream G).
 const input = createInput({ store: useApp, engine });
 
@@ -31,10 +32,15 @@ if (useFake)
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root');
-createRoot(root).render(
-  <StrictMode>
-    <EngineProvider engine={engine}>
-      <App record={input} />
-    </EngineProvider>
-  </StrictMode>,
+// Sync render: effects (shortcut listeners) are installed before the first paint, so an early key press isn't lost.
+flushSync(() =>
+  createRoot(root).render(
+    <StrictMode>
+      <EngineProvider engine={engine}>
+        <SketchbookProvider value={service}>
+          <App record={input} />
+        </SketchbookProvider>
+      </EngineProvider>
+    </StrictMode>,
+  ),
 );

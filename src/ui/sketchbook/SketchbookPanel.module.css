@@ -1,15 +1,136 @@
 .panel {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding: 12px;
   border-top: 1px solid var(--border);
+  min-height: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
 }
 
 .title {
-  margin: 0 0 4px;
+  margin: 0 auto 0 0;
   font-size: 13px;
 }
 
 .dim {
   margin: 0 0 4px;
   color: var(--text-dim);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row {
+  position: relative;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+.row:hover {
+  background: var(--panel-hover);
+}
+
+.current {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.rename {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--panel-sunken);
+  color: var(--text);
+  font: inherit;
+}
+
+.actions {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* An overlay, not a layout change: nothing shifts under the pointer when it appears. */
+.row:hover .actions,
+.row:focus-within .actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.actions button {
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.actions button:hover {
+  color: var(--text);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  font-size: 12px;
 }

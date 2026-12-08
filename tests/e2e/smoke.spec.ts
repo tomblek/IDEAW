@@ -6,6 +6,7 @@ const calls = (page: Page) =>
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?engine=fake');
+  await expect(page.getByTestId('app-layout')).toBeVisible(); // boot is async (IndexedDB)
 });
 
 test('F1: the app loads with every region and the default sketch', async ({ page }) => {

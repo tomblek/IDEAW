@@ -12,7 +12,8 @@ const RULES: Record<string, { internal: string[]; packages: string[] }> = {
   theory: { internal: ['model'], packages: ['tonal'] },
   engine: { internal: ['model', 'theory'], packages: ['tone'] },
   store: { internal: ['model', 'theory'], packages: ['zustand', 'immer'] },
-  persistence: { internal: ['model'], packages: ['idb-keyval'] },
+  // fake-indexeddb is the test double for IndexedDB (PLAN.md stream E: tests against it).
+  persistence: { internal: ['model'], packages: ['idb-keyval', 'fake-indexeddb'] },
   io: { internal: ['model', 'theory', 'engine'], packages: ['@tonejs/midi'] },
   input: { internal: ['model', 'store', 'engine'], packages: [] },
   // UI features reach the engine only through `ui/common` hooks, and never each other.
