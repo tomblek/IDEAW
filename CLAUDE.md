@@ -2,7 +2,7 @@
 
 A personal, browser-based mini-DAW for catching musical ideas fast: type a chord progression, draw a melody
 in a simple piano roll, loop it, keep it, export it to a real DAW. A sketchpad, not a production tool.
-One user, local-first, no backend. **Status:** M0 Foundation is built; waiting on the M0 gate review before the parallel streams start (see notes below).
+One user, local-first, no backend. **Status:** M0–M3 are built (all nine streams merged on `claude/fervent-keller-15euks`); waiting on the user to land it on `main` and run the listening checks (see notes below).
 
 ## Product principles (ranked; the higher one wins a conflict)
 1. **Capture beats polish.** Hearing the idea fast matters more than sound quality.

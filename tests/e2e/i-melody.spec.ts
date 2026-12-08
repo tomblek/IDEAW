@@ -23,6 +23,7 @@ async function click(page: Page, beat: number, pitch: number) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?engine=fake');
+  await expect(page.getByTestId('app-layout')).toBeVisible(); // boot is async (IndexedDB)
   await page.getByTestId('roll-scroll').evaluate((el) => {
     el.scrollTop = (108 - 72) * 16 - el.clientHeight / 2;
   });

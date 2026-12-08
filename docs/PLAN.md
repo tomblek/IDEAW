@@ -14,7 +14,7 @@ A **hub** session on `main` merges streams and keeps the shared notes.
 | 1 | **B Engine** (audio) | `ws/b-engine` | merged to `main` (2026-12-08) |
 | 1 | **C Piano roll** | `ws/c-pianoroll` | merged to `main` (2026-12-08) |
 | 1 | **D Shell** (layout, transport, tracks, undo) | `ws/d-shell` | merged to `main` (2026-12-08) |
-| 2 | **E Sketchbook** (persistence) | `ws/e-sketchbook` | in progress (session launched 2026-12-08) |
+| 2 | **E Sketchbook** (persistence) | `ws/e-sketchbook` | merged to the hub branch (2026-12-08) |
 | 2 | **F Export** (MIDI, WAV) | `ws/f-export` | merged to the hub branch (2026-12-08) |
 | 2 | **G Live input** (keyboard, MIDI, record) | `ws/g-input` | merged to the hub branch (2026-12-08) |
 | 2 | **H Harmony helpers** (patterns, auto-bass, suggestions) | `ws/h-harmony` | merged to the hub branch (2026-12-08) |
@@ -241,49 +241,49 @@ Owns `src/ui/shell/**`, `src/ui/tracks/**`, `src/ui/common/**`, `src/store/histo
 
 Owns `src/persistence/**`, `src/ui/sketchbook/**`. Size: M.
 
-- [ ] `sketchbook` API per ARCHITECTURE §4.5 on `idb-keyval`; `migrate()` on load; remembers the last-opened sketch.
-- [ ] `startAutosave` (debounce 500 ms, flush on `visibilitychange`/`pagehide`); a one-time import of the M0 `localStorage` sketch.
-- [ ] Sketchbook panel: list (name, key, BPM, "edited 3 min ago"), open, new (<kbd>Alt N</kbd>), duplicate as a variation, rename, delete with undo-toast.
-- [ ] JSON export of one sketch or all, and JSON import (validate + migrate).
-- [ ] Tests: persistence against `fake-indexeddb`; e2e for F4 (edit, reload, same state).
+- [x] `sketchbook` API per ARCHITECTURE §4.5 on `idb-keyval`; `migrate()` on load; remembers the last-opened sketch.
+- [x] `startAutosave` (debounce 500 ms, flush on `visibilitychange`/`pagehide`); a one-time import of the M0 `localStorage` sketch.
+- [x] Sketchbook panel: list (name, key, BPM, "edited 3 min ago"), open, new (<kbd>Alt N</kbd>), duplicate as a variation, rename, delete with undo-toast.
+- [x] JSON export of one sketch or all, and JSON import (validate + migrate).
+- [x] Tests: persistence against `fake-indexeddb`; e2e for F4 (edit, reload, same state).
 
 ### Stream F: Export (M2)
 
 Owns `src/io/**`, `src/engine/offline.ts`, `src/ui/shell/ExportMenu.tsx`. Size: S–M.
 
-- [ ] MIDI: one track per sketch track (chord tracks baked with `renderChordTrack`), tempo and meter meta events, track names, General MIDI program hints. File name `<sketch name>.mid`.
-- [ ] WAV: `engine.renderOffline(sketch, loops)` (implemented in `engine/offline.ts`, reusing the instrument factories) → 16-bit/44.1 kHz WAV encoder → download. Loop count option (1, 2, 4).
-- [ ] Copy the chord text to the clipboard (one click).
-- [ ] Export menu (<kbd>Ctrl/⌘ E</kbd>).
-- [ ] Tests: MIDI round trip (write with `@tonejs/midi`, read back, compare notes/ticks/tempo); WAV header and length tests. Manual: F5 in a real DAW.
+- [x] MIDI: one track per sketch track (chord tracks baked with `renderChordTrack`), tempo and meter meta events, track names, General MIDI program hints. File name `<sketch name>.mid`.
+- [x] WAV: `engine.renderOffline(sketch, loops)` (implemented in `engine/offline.ts`, reusing the instrument factories) → 16-bit/44.1 kHz WAV encoder → download. Loop count option (1, 2, 4).
+- [x] Copy the chord text to the clipboard (one click).
+- [x] Export menu (<kbd>Ctrl/⌘ E</kbd>).
+- [x] Tests: MIDI round trip (write with `@tonejs/midi`, read back, compare notes/ticks/tempo); WAV header and length tests. Manual: F5 in a real DAW (still owed by the user).
 
 ### Stream G: Live input (M3)
 
 Owns `src/input/**`, `src/ui/shell/RecordButton.tsx`. Size: M.
 
-- [ ] Computer keyboard as an instrument (two rows, `A`…`K` = white keys, `W E T Y U` = black keys, `Z`/`X` = octave down/up) playing the selected track via `startNote`/`stopNote`. Active only when "keys mode" is toggled, so it doesn't fight shortcuts.
-- [ ] Web MIDI input (where supported): device picker, note on/off, velocity.
-- [ ] Recording: arm with <kbd>R</kbd>, a one-bar count-in, record while looping, quantize to the piano roll snap on commit (one undo step per take), with an overdub merge.
-- [ ] Tests: pure recorder (events → quantized notes); e2e with simulated key events.
+- [x] Computer keyboard as an instrument (two rows, `A`…`K` = white keys, `W E T Y U` = black keys, `Z`/`X` = octave down/up) playing the selected track via `startNote`/`stopNote`. Active only when "keys mode" is toggled, so it doesn't fight shortcuts.
+- [x] Web MIDI input (where supported): device picker, note on/off, velocity.
+- [x] Recording: arm with <kbd>R</kbd>, a one-bar count-in, record while looping, quantize to the piano roll snap on commit (one undo step per take), with an overdub merge.
+- [x] Tests: pure recorder (events → quantized notes); e2e with simulated key events.
 
 ### Stream H: Harmony helpers (M3)
 
 Owns `src/theory/**`, `src/ui/chords/**`. Size: M.
 
-- [ ] Chord rhythm patterns `arp-up` and `pulse-8` (spec §6.6) plus a pattern selector in the chord lane.
-- [ ] Auto-bass: `generateBass(progression, style)` with styles root-whole, root-8ths and root-fifth; a "Fill bass from chords" action targeting a note track (one undo step).
-- [ ] Chord suggestions (small): typing `?` as a slot shows 3 common next chords in the key.
-- [ ] Tests: fixtures for each feature.
+- [x] Chord rhythm patterns `arp-up` and `pulse-8` (spec §6.6) plus a pattern selector in the chord lane.
+- [x] Auto-bass: `generateBass(progression, style)` with styles root-whole, root-8ths and root-fifth; a "Fill bass from chords" action targeting a note track (one undo step).
+- [x] Chord suggestions (small): typing `?` as a slot shows 3 common next chords in the key.
+- [x] Tests: fixtures for each feature.
 
 ### Stream I: Melody helpers (M3)
 
 Owns `src/ui/pianoroll/**`. Size: M.
 
-- [ ] Chord-tone ghosts: under each chord's time span, rows that are chord tones get tinted (from `parseProgression` events).
-- [ ] Scale snap toggle: new or moved notes snap to the nearest in-key pitch.
-- [ ] Melody tools on a selection: transpose by a scale step, reverse, invert around the first note, double/halve the durations, "repeat to fill the loop".
-- [ ] Note length presets and "draw mode" (click-drag paints notes at the snap length).
-- [ ] Tests: pure tool functions; e2e for scale snap.
+- [x] Chord-tone ghosts: under each chord's time span, rows that are chord tones get tinted (from `parseProgression` events).
+- [x] Scale snap toggle: new or moved notes snap to the nearest in-key pitch.
+- [x] Melody tools on a selection: transpose by a scale step, reverse, invert around the first note, double/halve the durations, "repeat to fill the loop".
+- [x] Note length presets and "draw mode" (click-drag paints notes at the snap length).
+- [x] Tests: pure tool functions; e2e for scale snap.
 
 ---
 

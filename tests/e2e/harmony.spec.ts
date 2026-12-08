@@ -16,6 +16,7 @@ const state = (page: Page) =>
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?engine=fake');
+  await expect(page.getByTestId('app-layout')).toBeVisible(); // boot is async (IndexedDB)
 });
 
 test('pattern selector changes the chord voicing pattern', async ({ page }) => {

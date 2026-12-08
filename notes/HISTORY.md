@@ -62,3 +62,7 @@ Branches `ws/e-sketchbook`, `ws/f-export`, `ws/g-input`, `ws/h-harmony`, `ws/i-m
 - I Melody helpers (about 6 minutes): chord-tone ghosts, scale snap, selection tools, draw mode, length presets, all in the roll's one toolbar row. No contract change; it added `tests/e2e/i-melody.spec.ts` outside its paths (accepted).
   On top of F+H+G: check green (313 unit tests), e2e 40 green, build ok, screenshot shows the ghosts tinted per chord and the new toolbar. D-038..D-041.
   Known: ghosts ignore the chord track's mute and tint every octave; the roll's old hint tooltip is stale; selection keys need the roll focused. No velocity tools.
+- E Sketchbook (about 14 minutes, the last): IndexedDB sketchbook, autosave, JSON import/export, panel (list, New/Alt N, variation, rename, delete with undo toast); async boot. It had three `contract:` commits (main.tsx boot, `flushSync`, `fake-indexeddb` in the architecture test).
+  Integration: `main.tsx` conflicted with G's `createInput` wiring (resolved by hand: both kept, `<App record={input} />` inside `SketchbookProvider`); `harmony.spec` and `i-melody.spec` got the `app-layout` wait that E added to the older specs.
+  Combined result: check green (340 unit tests), e2e 44 green (88 with `--repeat-each=2`), build ok, screenshot with the real engine: no console errors, Alt N adds a sketch to the panel. D-042..D-046.
+- Phase 2 done: all five streams are on `claude/fervent-keller-15euks` (not on `main`). The listening checks and landing on `main` are the user's.

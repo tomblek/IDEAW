@@ -1,5 +1,5 @@
 # Stream E: Sketchbook
-Branch: ws/e-sketchbook · Started: 2026-12-08 · Status: ready to merge
+Branch: ws/e-sketchbook · Started: 2026-12-08 · Status: merged (2026-12-08; decisions folded into D-042..D-046)
 
 ## Checklist
 - [x] `sketchbook` API per ARCHITECTURE §4.5 on `idb-keyval`; `migrate()` on load; remembers the last-opened sketch.

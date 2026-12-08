@@ -326,3 +326,30 @@ Rejected: repeating in whole bars.
 Status: active
 Decision: (stream I) click-drag paints notes at the chosen length preset, else the snap step, and the whole stroke is one undo step (same rule as D-025). Length presets: Snap, 1/16, 1/8, 1/4, 1/2, 1/1.
 Why: one gesture, one undo step, one engine rebuild.
+
+## D-042 · 2026-12-08 · Closing the tab also writes a synchronous `localStorage` copy; the next boot uses it if it is newer
+Status: active
+Decision: (stream E) next to the IndexedDB write, `pagehide` writes `ideaw:pending-sketch` to `localStorage`. The next boot prefers it when it is newer, then removes it once the IndexedDB write has succeeded.
+Why: an IndexedDB write started in `pagehide` lost the race with a reload in e2e (the edit was gone); a `localStorage` write is synchronous.
+Rejected: waiting for the debounce (loses the last 500 ms); `beforeunload` prompts.
+
+## D-043 · 2026-12-08 · Startup is async: `main.tsx` awaits `bootSketchbook` and renders with `flushSync`
+Status: active
+Decision: (stream E, `contract:` commits) the first render waits for the sketchbook to open the right sketch. `flushSync` installs the shortcut listeners before the first paint. E2E specs wait for `app-layout`
+after `goto` before reading `window.__ideaw`.
+Why: no flash of a default sketch; without `flushSync` an early key press could be lost (seen as e2e flakes).
+Rejected: render first and swap the sketch later (flash, and the undo history would need clearing).
+
+## D-044 · 2026-12-08 · An imported sketch whose id already exists gets a new id; import never overwrites
+Status: active
+Decision: (stream E) JSON import validates and migrates each sketch, and gives it a fresh id when the id is already in the sketchbook.
+Why: import must not lose work (principle 5).
+
+## D-045 · 2026-12-08 · Delete is immediate and undoable for 7 s from memory
+Status: active
+Decision: (stream E) deleting removes the sketch from storage at once and keeps it in memory for a 7-second Undo toast; Undo writes it back. Closing the tab inside the 7 s makes the delete final.
+Why: no tombstones in storage.
+
+## D-046 · 2026-12-08 · Opening a sketch clears the undo history
+Status: active
+Decision: (stream E) opening goes through `loadSketch`, which resets history; history is per session, not per sketch. Renaming the open sketch is one undo step; renaming another one writes straight to storage.
