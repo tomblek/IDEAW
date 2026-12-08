@@ -279,9 +279,3 @@ The bass is one pass tiled by `loopNotes` (shared with `renderChordTrack`). Styl
 Why: the default selection is Melody and the default sketch has a Bass track; appending would duplicate notes on a second press.
 Rejected: appending.
 Known: if the chord track's own bass toggle is on, the bass is doubled; turn it off by hand.
-
-## D-035 · 2026-12-08 · Chord rhythm patterns `arp-up` and `pulse-8` live in the chord track's voicing options
-Status: active
-Decision: (stream H) patterns are chosen from a selector in the chord lane (Block, arp-up, pulse-8) and rendered by `theory` (spec §6.6, extended).
-Why: spec §6.6 already reserved them; no model change was needed.
-Rejected: patterns as piano-roll presets.

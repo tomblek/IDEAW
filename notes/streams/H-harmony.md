@@ -1,5 +1,5 @@
 # Stream H: Harmony helpers
-Branch: ws/h-harmony · Started: 2026-12-08 · Status: merged (2026-12-08; decisions folded into D-032..D-035)
+Branch: ws/h-harmony · Started: 2026-12-08 · Status: merged (2026-12-08; decisions folded into D-032..D-034)
 
 ## Checklist
 - [x] Chord rhythm patterns `arp-up` and `pulse-8` (spec §6.6) plus a pattern selector in the chord lane.

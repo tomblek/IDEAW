@@ -55,4 +55,4 @@ Branches `ws/e-sketchbook`, `ws/f-export`, `ws/g-input`, `ws/h-harmony`, `ws/i-m
 - F Export finished first (about 4 minutes), with a `contract:` commit (`ui/shell` may import `io`). Integrated on scratch branch `integ/phase2`: check green (214 unit tests), e2e 31 green, build ok, Export menu looked at in a screenshot.
   Cosmetic only: the menu's "WAV file" label wraps to two lines. D-029..D-031.
 - H Harmony helpers (about 4 minutes): patterns, auto-bass ("Fill bass"), `?` suggestions. Integrated on top of F: check green (248 unit tests), e2e 34 green, build ok, screenshot shows the pattern selector,
-  bass style and Fill bass in the chord lane. No integration fixes. D-032..D-035. Listening checks owed: arp-up and pulse-8 on `C Am F G`, root-fifth against the bass preset.
+  bass style and Fill bass in the chord lane. No integration fixes. D-032..D-034. Listening checks owed: arp-up and pulse-8 on `C Am F G`, root-fifth against the bass preset.
