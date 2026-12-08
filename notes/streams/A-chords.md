@@ -1,5 +1,5 @@
 # Stream A: Chords (theory + chord lane)
-Branch: ws/a-chords · Started: 2026-12-08 · Status: ready to merge
+Branch: ws/a-chords · Started: 2026-12-08 · Status: merged
 
 ## Checklist
 - [x] Tokenizer and parser per spec §1–§3 and §5 (free/bar mode, holds, rests, `%`, comments, slash chords, alias table → `tonal`).

@@ -37,9 +37,14 @@ Hub started four parallel cloud sessions from `main` (3aa6152), one per stream, 
 A Chords → `ws/a-chords`, B Engine → `ws/b-engine`, C Piano roll → `ws/c-pianoroll`, D Shell → `ws/d-shell`.
 Status board and NEXT updated. Streams push to their own branch and do not open PRs; the hub merges.
 
-## 2026-12-08: Phase 1 streams A–D built and integrated (on `claude/cool-fermi-eb2yy1`, not `main`)
+## 2026-12-08: Phase 1 streams A–D built, integrated and landed on `main` (M1)
 All four cloud sessions finished in about 8 minutes and reported "ready to merge". Hub merged them into one branch (D first, because of its
 `contract:` commit; then A, B, C; no conflicts). Combined result: `pnpm check` green (205 unit tests), e2e 27 green, build ok.
 One integration bug found only in the combination: stream A's e2e counted track-list buttons (now 22 with D's rows) → counts `track-N` rows, as D did in smoke.
 One layout gap found by screenshot: chord blocks were 44px left of the roll's bars (`--roll-gutter` unset) → token added in `ui/common/theme.css`, guarded by `tests/e2e/m1-integration.spec.ts`.
 Stream notes: notes/streams/{A-chords,B-engine,C-pianoroll,D-shell}.md. Proposed decisions are not yet numbered (see NEXT item 3). Listening checks still owed by the user.
+
+Wrap-up (same day): proposed decisions numbered D-023…D-027 in docs/DECISION-LOG.md; D-028 records the process lesson (the hub got no notification when the streams
+finished cleanly and sat idle until the user asked). PLAN.md status board and Phase 1 checklists ticked; the kickoff prompt now ends with a `READY TO MERGE`/`BLOCKED`
+report sent to `@parent`. Stream A's session did later send a message to the hub, so child→hub `send_message` works. Landed on `main` as a fast-forward.
+Not done: the listening checklist (needs a person), Shift+C picker shortcut, empty default melody/bass (see NEXT).

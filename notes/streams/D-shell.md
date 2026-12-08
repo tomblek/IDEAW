@@ -1,5 +1,5 @@
 # Stream D: Shell (layout, transport, tracks, undo)
-Branch: ws/d-shell · Started: 2026-12-08 · Status: ready to merge
+Branch: ws/d-shell · Started: 2026-12-08 · Status: merged
 
 ## Checklist
 - [x] Visual direction first: theme tokens and the look of one track row and the transport (the `frontend-design` skill is not installed in this container, so the direction was set by hand; see Log).

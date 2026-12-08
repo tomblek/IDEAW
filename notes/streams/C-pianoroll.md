@@ -1,5 +1,5 @@
 # Stream C: Piano roll
-Branch: ws/c-pianoroll · Started: 2026-12-08 · Status: ready to merge
+Branch: ws/c-pianoroll · Started: 2026-12-08 · Status: merged
 
 ## Checklist
 - [x] Pure geometry module (tick↔x, pitch↔y, snap, hit-testing body vs. right-edge handle), unit-tested

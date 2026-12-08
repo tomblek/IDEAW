@@ -1,5 +1,5 @@
 # Stream B: Engine (audio)
-Branch: ws/b-engine · Started: 2026-12-08 · Status: ready to merge (listening checklist pending, needs a person)
+Branch: ws/b-engine · Started: 2026-12-08 · Status: merged (listening checklist pending, needs a person)
 
 ## Checklist
 - [x] Pure `buildSchedule(sketch)`: note tracks plus `renderChordTrack` for chord tracks, mute/solo logic, notes clipped to the loop. Fully unit-tested.

@@ -178,3 +178,61 @@ truth, trivial undo and storage, Bake unchanged. It also respects D-019, because
 Rejected: storing hand-built chords as separate data or blocks (two sources of truth, and D-006 already rejected two-way sync);
 picking individual pitches in the chord lane (that is the piano roll plus Bake); a Roman-numeral palette (D-019).
 Amends: principle 4's wording "typed, not clicked" in PRODUCT.md and CLAUDE.md. Its rank is unchanged: text stays first.
+
+## D-023 · 2026-12-08 · Chord picker semantics; voicing range is relative to the centre pitch
+Status: active
+Decision: (stream A) A root click in the picker appends a chord (free mode: one bar; bar mode: a new `| chord |`) or, with a chord block selected,
+replaces that chord. <kbd>⌫</kbd>/<kbd>Delete</kbd> removes the selected chord together with the `-` holds that lengthened it. `%` copies and loop
+repeats are not editable. Picker roots use sharp names (`pitchClassName`); flats are typed by hand. Open/closed is remembered in localStorage
+(`ideaw.chordPicker`). A shortcut <kbd>Shift</kbd>+<kbd>C</kbd> to show/hide the picker is **proposed but not built yet**; the `Pick` button does it today.
+Separately, the voicing range is relative to the centre pitch (centre −11 … +20), not a fixed [F3, C6].
+Why: one click is one text splice (D-006, D-022). With a fixed range the octave control would only ever move chord 1.
+Rejected: a bare key for the picker (clashes with note entry); a fixed voicing range.
+
+## D-024 · 2026-12-08 · Engine scheduling: note-offs one tick early, live edits by reconcile, mono vs poly
+Status: active
+Decision: (stream B) Note-off events land one tick before a note's end, and notes under 2 ticks after clipping to the loop are dropped. A live
+`setSketch` is `reconcile(held voices, new schedule, transport tick)`: release orphaned voices, attack notes that should already be sounding.
+`lead` and `bass` are mono with glide on note tracks and a small poly synth on a chord track (`InstrumentOptions.polyphonic`).
+`PolySynth.releaseAll` is not used: the instrument wrapper counts voices and releases each one. Mute/solo logic is the pure `isAudible` (solo wins
+over mute) and applies as a 30 ms volume ramp, never `Channel.mute`, so it cannot click. `?debug=engine` is wired inside `createToneEngine`
+(lazy import) with its own instruments, so `app/` needs no change. `renderOffline` still throws until stream F.
+Why: back-to-back same-pitch notes (a chord change keeping a tone) and notes ending at the loop end then never depend on transport tie ordering;
+a note drawn under the playhead is heard at once (ARCHITECTURE §6); a chord on a mono synth would collapse to one note; `releaseAll` leaves
+voices flagged active and a later same-pitch release hits the stale entry, which leaves the new voice stuck.
+Rejected: `triggerAttackRelease` per note (breaks mono overlap, cannot reconcile live edits); swapping at the next bar line (up to a bar of delay,
+kept as the §6 fallback only).
+
+## D-025 · 2026-12-08 · Piano roll: hand-rolled view store; a drag commits once on pointerup
+Status: active
+Decision: (stream C) Piano-roll view state (selection, snap, vertical scroll, last note length) is a small external store read with
+`useSyncExternalStore` in `ui/pianoroll/viewState.ts`. A drag previews locally and commits once on pointerup, inside `beginGesture`/`endGesture`.
+Why: `tests/architecture.test.ts` allows `zustand` only in `store/`; this keeps the roll's view state out of the document. One commit per drag
+means one undo step and one engine rebuild (D-010) even with 200 notes.
+Rejected: adding `zustand` to the allow table for a 40-line store (a contract change); calling `updateNotes` on every pointermove.
+
+## D-026 · 2026-12-08 · Shortcuts are registered by each feature and matched on `KeyboardEvent.code`; per-track colour tokens
+Status: active
+Decision: (stream D) `ui/common/shortcuts.ts` owns one `window` keydown listener (ignored in text inputs except <kbd>Esc</kbd>). Each feature registers its own
+bindings with `useShortcut(combo, run, opts)`; combos match on `KeyboardEvent.code`, so <kbd>Alt</kbd>+<kbd>1</kbd> works on a Mac. Per-track colours are theme
+tokens `--track-1 … --track-6` (`trackColor(i)`), so the roll can tint notes to match. Clicking any control in a track row also selects that track.
+Why: D-020 forbids features importing each other, so the shell owns the listener but not the bindings. A recognisable colour per track and
+"M/S acts on the selected track" are faster to read and use.
+Rejected: a shell-owned table of every feature's actions (it would import every feature).
+
+## D-027 · 2026-12-08 · Chord blocks line up with the roll through the `--roll-gutter` theme token
+Status: active
+Decision: (hub, M1 integration) `--roll-gutter` in `ui/common/theme.css` is the chord blocks' left margin: the roll's key gutter (`GUTTER_W` = 56 px in
+`ui/pianoroll/geometry.ts`) minus the chord lane's 12 px side padding = 44 px. Each block is drawn 2 px narrower than its span, for a visible gap.
+`tests/e2e/m1-integration.spec.ts` guards the alignment. If either gutter or lane padding changes, change the token with it.
+Why: streams A and C worked in parallel and each flagged the gap, but neither owned the other's side; a CSS variable keeps D-020 intact (no import).
+Rejected: exporting `GUTTER_W` from the pianoroll to the chord lane (a feature import).
+
+## D-028 · 2026-12-08 · The hub watches its streams; streams report back with `send_message` to `@parent`
+Status: active
+Decision: a stream session ends its last message with `READY TO MERGE` or `BLOCKED: <why>` and sends that line to `@parent` with `send_message`.
+The hub does not rely on it: right after launching streams it schedules its own check-ins (`send_later`, about every 5 minutes), reads each stream with
+`get_session`, and on completion integrates, tests and reports once (docs/PLAN.md § How to run a stream).
+Why: in Phase 1 a clean finish notified nobody, the hub went idle, and the user had to ask "is it done?" half an hour after the streams finished (about 7 minutes).
+The one thing only a person must do is land on `main` and run the listening checks.
+Rejected: the hub waiting to be told (that makes the user the scheduler); relying on child messages alone (they can be missed).
