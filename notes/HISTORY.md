@@ -70,3 +70,8 @@ Branches `ws/e-sketchbook`, `ws/f-export`, `ws/g-input`, `ws/h-harmony`, `ws/i-m
 ## 2026-12-08: Phase 2 landed on `main`
 User said "No checks at this time. Fast fwd": the listening checks were skipped (still owed, NEXT item 1) and `main` was fast-forwarded from 35b6a48 to the hub branch `claude/fervent-keller-15euks` (28 commits: F, H, G, I, E, their `contract:` commits and notes).
 Last verified on the hub branch before landing: check green (340 unit tests), build ok, e2e 44 green.
+
+## 2026-12-08: Phase 3 planned
+User said "Phase 3" and chose "Quick wins + leftovers" and a picker that starts closed (D-047, D-048). Three streams instead of the four first sketched, because the leftovers went to the stream that owns each folder:
+J Quick capture (tap tempo, Ctrl/⌘K switcher, metronome state, registry, names, label), K Velocity (lane, roll leftovers, `getRollGrid`), L Ideas (generator, picker default, textarea undo).
+No contract change. Hub wires `getGrid` and `getMetronome` in `main.tsx` at integration. Plan in docs/PLAN.md § Phase 3, stream files in `notes/streams/`.

@@ -353,3 +353,15 @@ Why: no tombstones in storage.
 ## D-046 · 2026-12-08 · Opening a sketch clears the undo history
 Status: active
 Decision: (stream E) opening goes through `loadSketch`, which resets history; history is per session, not per sketch. Renaming the open sketch is one undo step; renaming another one writes straight to storage.
+
+## D-047 · 2026-12-08 · Phase 3 is "quick wins": tap tempo, sketch switcher, velocity lane, idea generator, plus the known leftovers
+Status: active
+Decision: (hub, chosen by the user) three streams, J Quick capture (shell, sketchbook, common, tracks, input), K Velocity (piano roll), L Ideas (theory, chords). The leftovers from `notes/NEXT.md` are folded into the stream that owns each folder instead of one cross-cutting "fixes" stream. No contract change is planned; the hub wires `main.tsx` at integration (`getGrid` from the roll's snap, `getMetronome` from the metronome state). J and K meet through one rule: a handler that handled a key calls `preventDefault`, and the shortcut registry ignores `defaultPrevented` events.
+Why: they are the backlog items with the best "does it make sketching faster?" ratio and need no contract change. A cross-cutting fixes stream would have touched every other stream's files and conflicted with them.
+Rejected: drums and swing/humanize now (a schema change and an engine and export change, so a contract review first); A/B variations (breaks "one loop", principle 3); share by URL (the product is single-user); touch layout (out of v1); sampled piano (many MB; principle 1: capture beats polish); PWA (a new dependency, no pressing need). All stay in the backlog.
+
+## D-048 · 2026-12-08 · The chord picker starts closed; Shift+C toggles it
+Status: active
+Decision: (the user chose it) with no saved preference the picker is closed, and <kbd>Shift</kbd>+<kbd>C</kbd> shows or hides it. This accepts the shortcut that D-023 proposed. An existing `ideaw.chordPicker` value in `localStorage` still wins.
+Why: principle 4 (typing is the fast path); the open picker took about a third of the screen.
+Rejected: open by default (hides the roll for the sake of discoverability); a bare key (clashes with note entry, D-023).
