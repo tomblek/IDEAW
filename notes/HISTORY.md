@@ -66,3 +66,7 @@ Branches `ws/e-sketchbook`, `ws/f-export`, `ws/g-input`, `ws/h-harmony`, `ws/i-m
   Integration: `main.tsx` conflicted with G's `createInput` wiring (resolved by hand: both kept, `<App record={input} />` inside `SketchbookProvider`); `harmony.spec` and `i-melody.spec` got the `app-layout` wait that E added to the older specs.
   Combined result: check green (340 unit tests), e2e 44 green (88 with `--repeat-each=2`), build ok, screenshot with the real engine: no console errors, Alt N adds a sketch to the panel. D-042..D-046.
 - Phase 2 done: all five streams are on `claude/fervent-keller-15euks` (not on `main`). The listening checks and landing on `main` are the user's.
+
+## 2026-12-08: Phase 2 landed on `main`
+User said "No checks at this time. Fast fwd": the listening checks were skipped (still owed, NEXT item 1) and `main` was fast-forwarded from 35b6a48 to the hub branch `claude/fervent-keller-15euks` (28 commits: F, H, G, I, E, their `contract:` commits and notes).
+Last verified on the hub branch before landing: check green (340 unit tests), build ok, e2e 44 green.
