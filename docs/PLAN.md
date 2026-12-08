@@ -9,7 +9,7 @@ A **hub** session on `main` merges streams and keeps the shared notes.
 
 | Phase | Stream | Branch | Status |
 |---|---|---|---|
-| 0 | **0 Foundation** | `ws/0-foundation` | not started |
+| 0 | **0 Foundation** | `claude/nifty-goldberg-tx32ri` | ready to merge (waiting on the M0 gate review) |
 | 1 | **A Chords** (theory + chord lane) | `ws/a-chords` | blocked on M0 |
 | 1 | **B Engine** (audio) | `ws/b-engine` | blocked on M0 |
 | 1 | **C Piano roll** | `ws/c-pianoroll` | blocked on M0 |
@@ -132,20 +132,20 @@ Branch: ws/<…> · Started: YYYY-MM-DD · Status: in progress | ready to merge 
 
 **Goal:** a skeleton where every stream can work without waiting on another.
 
-- [ ] Scaffold Vite + React + TypeScript with pnpm. `tsconfig` strict + `noUncheckedIndexedAccess`; path alias `@/` → `src/`.
-- [ ] Install all planned runtime deps: `react react-dom zustand immer tone tonal idb-keyval @tonejs/midi nanoid`.
-- [ ] Tooling: Biome (lint + format), Vitest (Node env for pure modules, jsdom where needed), Playwright (Chromium, `webServer: pnpm dev`).
-- [ ] Scripts: `dev`, `build`, `preview`, `test`, `test:e2e`, `format`, and `check` (= `tsc --noEmit && biome check && vitest run`).
-- [ ] CI: `.github/workflows/ci.yml` runs `pnpm check`, `pnpm build` and the e2e smoke test on push.
-- [ ] `src/model/`: `types.ts` (exactly ARCHITECTURE §4.1), `constants.ts`, `factories.ts` (default sketch per PRODUCT.md), `time.ts`, `ops.ts`, `migrations.ts`, all with tests.
-- [ ] `src/theory/`: public API types per §4.2; **naive stub** (free mode, triads, root position at octave 4) using `tonal`; real `scalePitchClasses` and `pitchName`.
-- [ ] `src/engine/`: `types.ts` per §4.3; `createFakeEngine()`; a `createToneEngine()` **stub** that plays block notes with one `PolySynth` (enough to hear something).
-- [ ] `src/store/`: the store per §4.4, with actions delegating to `model/ops`; history as a working minimal stack (stream D finishes coalescing and gestures).
-- [ ] `src/ui/common/`: `EngineProvider` + `useEngine()`, `theme.css` tokens (dark), a few primitives.
-- [ ] Placeholders, each exported from its owner's folder: `ui/shell/AppLayout`, `ui/shell/TransportBar` (working Play/Stop), `ui/tracks/TrackList`, `ui/chords/ChordLane` (plain textarea bound to `setChordText`), `ui/pianoroll/PianoRoll` (lists notes as text), `ui/sketchbook/SketchbookPanel`.
-- [ ] `src/app/`: `App.tsx` composes the placeholders; wiring: `store → engine.setSketch`; temporary `localStorage` save/restore of the current sketch; `?engine=fake` switch for e2e.
-- [ ] `tests/architecture.test.ts` (import rules) and `tests/e2e/smoke.spec.ts` (app loads, all regions render, Play toggles state).
-- [ ] `notes/streams/` set up; status board updated.
+- [x] Scaffold Vite + React + TypeScript with pnpm. `tsconfig` strict + `noUncheckedIndexedAccess`; path alias `@/` → `src/`.
+- [x] Install all planned runtime deps: `react react-dom zustand immer tone tonal idb-keyval @tonejs/midi nanoid`.
+- [x] Tooling: Biome (lint + format), Vitest (Node env for pure modules, jsdom where needed), Playwright (Chromium, `webServer: pnpm dev`).
+- [x] Scripts: `dev`, `build`, `preview`, `test`, `test:e2e`, `format`, and `check` (= `tsc --noEmit && biome check && vitest run`).
+- [ ] CI: `.github/workflows/ci.yml` runs `pnpm check`, `pnpm build` and the e2e smoke test on push. *(Written; it hasn't run on GitHub yet. Confirm the first run is green.)*
+- [x] `src/model/`: `types.ts` (exactly ARCHITECTURE §4.1), `constants.ts`, `factories.ts` (default sketch per PRODUCT.md), `time.ts`, `ops.ts`, `migrations.ts`, all with tests.
+- [x] `src/theory/`: public API types per §4.2; **naive stub** (free mode, triads, root position at octave 4) using `tonal`; real `scalePitchClasses` and `pitchName`.
+- [x] `src/engine/`: `types.ts` per §4.3; `createFakeEngine()`; a `createToneEngine()` **stub** that plays block notes with one `PolySynth` (enough to hear something).
+- [x] `src/store/`: the store per §4.4, with actions delegating to `model/ops`; history as a working minimal stack (stream D finishes coalescing and gestures).
+- [x] `src/ui/common/`: `EngineProvider` + `useEngine()`, `theme.css` tokens (dark), a few primitives.
+- [x] Placeholders, each exported from its owner's folder: `ui/shell/AppLayout`, `ui/shell/TransportBar` (working Play/Stop), `ui/tracks/TrackList`, `ui/chords/ChordLane` (plain textarea bound to `setChordText`), `ui/pianoroll/PianoRoll` (lists notes as text), `ui/sketchbook/SketchbookPanel`.
+- [x] `src/app/`: `App.tsx` composes the placeholders; wiring: `store → engine.setSketch`; temporary `localStorage` save/restore of the current sketch; `?engine=fake` switch for e2e.
+- [x] `tests/architecture.test.ts` (import rules) and `tests/e2e/smoke.spec.ts` (app loads, all regions render, Play toggles state).
+- [x] `notes/streams/` set up; status board updated.
 
 **Acceptance:** `pnpm dev` shows the layout, and Space plays a stub `C Am F G` loop. `pnpm check` and the e2e smoke test are green, and so is CI.
 **Gate:** the user reviews `src/model/types.ts`, `src/engine/types.ts` and `src/theory/index.ts` before any Phase 1 stream starts.
@@ -166,7 +166,7 @@ Owns `src/theory/**`, `src/ui/chords/**`, `docs/specs/chord-text.md`. Size: M (1
 - [ ] Key independence test (D-019): `renderChordTrack` returns identical notes for the same text in C major, A minor and F# major.
 - [ ] `ChordLane` UI: monospace text input with inline error underlines (overlay) and a tooltip message; chord blocks row aligned to `store.view`; "loop is N bars, progression is M: extend?" hint; Bake button (`bakeChordTrack`).
 - [ ] Voicing controls: octave −/+ and a bass on/off toggle.
-- [ ] Shortcut target: pressing <kbd>C</kbd> focuses the input (stream D's registry calls an exported `focusChordInput()`).
+- [ ] Shortcut target (D-020): pressing <kbd>C</kbd> focuses the input. `ChordLane` already registers it with `registerFocusTarget('chords', …)` from `ui/common`; stream D's shortcut calls `focusTarget('chords')`.
 
 **Done:** F2 works against the fake engine in e2e; all fixtures pass; a listening check of the default progression sounds smooth.
 

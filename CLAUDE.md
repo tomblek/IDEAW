@@ -2,7 +2,7 @@
 
 A personal, browser-based mini-DAW for catching musical ideas fast: type a chord progression, draw a melody
 in a simple piano roll, loop it, keep it, export it to a real DAW. A sketchpad, not a production tool.
-One user, local-first, no backend. **Status:** plan done, no code yet; next is M0 Foundation (see notes below).
+One user, local-first, no backend. **Status:** M0 Foundation is built; waiting on the M0 gate review before the parallel streams start (see notes below).
 
 ## Product principles (ranked; the higher one wins a conflict)
 1. **Capture beats polish.** Hearing the idea fast matters more than sound quality.
@@ -48,7 +48,7 @@ UI features never import each other; `model`/`theory` stay pure; the playhead ne
 
 ## Stack and commands
 TypeScript strict · React · Vite · pnpm · zustand · Tone.js · tonal · idb-keyval · @tonejs/midi · Vitest · Playwright · Biome. Target: desktop Chrome.
-After M0: `pnpm dev` · `pnpm check` (types + lint + unit tests) · `pnpm test:e2e` · `pnpm build`. Add `?engine=fake` to the URL for a silent engine.
+`pnpm dev` · `pnpm check` (types + lint + unit tests) · `pnpm test:e2e` · `pnpm build`. Add `?engine=fake` to the URL for a silent engine.
 
 ## Working style (D-015; change freely)
 - Ask before big changes: contracts, new deps, scope, deleting work. Otherwise just do it and say what changed.

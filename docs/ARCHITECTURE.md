@@ -168,6 +168,7 @@ export function voiceProgression(events: ChordEvent[], voicing: Voicing): Omit<N
 /** parse + voice + loop-fill to sketch length. Memoized; note ids are deterministic (`${track.id}:${i}`). */
 export function renderChordTrack(track: ChordTrack, sketch: Sketch): Note[];
 export function scalePitchClasses(key: Key): PitchClass[];
+export function pitchClassName(pc: PitchClass): string; // 1 → "C#"
 export function pitchName(pitch: Midi): string;   // 61 → "C#4"
 ```
 
@@ -194,6 +195,8 @@ export interface AudioEngine {
   renderOffline(sketch: Sketch, loops: number): Promise<AudioBuffer>; // WAV export (stream F)
   dispose(): void;
 }
+export interface ScheduledNote { trackId: Id; pitch: Midi; start: Tick; duration: Tick; velocity: number }
+export function buildSchedule(sketch: Sketch): ScheduledNote[]; // pure; M0 has a basic version, stream B extends it
 export function createToneEngine(): AudioEngine;  // real, stream B
 export function createFakeEngine(): AudioEngine & { calls: Array<[string, unknown[]]> }; // tests, M0
 ```
@@ -227,6 +230,7 @@ interface AppState {
   };
 }
 export const useApp: UseBoundStore<StoreApi<AppState>>; // with subscribeWithSelector
+export function createAppStore(initial?: Sketch): typeof useApp; // a fresh store, for tests
 ```
 
 UI-local state (piano roll selection, snap, vertical scroll, hover) lives in the feature's own small store,

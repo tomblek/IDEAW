@@ -148,3 +148,12 @@ parser contract and stream H.
 Rejected: Roman numerals as a second input form (extra grammar, key-dependent parsing, and the scale- vs. major-relative ambiguity);
 chords that follow key changes (a silent rewrite of what the user typed).
 Amends: the wording about "numerals" in D-005 and "Roman numerals" in D-017 (the log stays append-only).
+
+## D-020 · 2026-12-08 · UI features reach the engine and each other only through `ui/common`
+Status: active
+Decision: `ui/common` re-exports the engine types (`AudioEngine`, `EngineState`) and provides `useEngine()`/`useEngineState()`, plus a
+focus registry: a feature calls `registerFocusTarget(name, fn)` and another asks with `focusTarget(name)`. This replaces the
+earlier plan of stream A exporting `focusChordInput()` for the shell to call, which would have made `ui/shell` import `ui/chords`.
+Why: ARCHITECTURE §3 forbids UI features importing each other, and `tests/architecture.test.ts` enforces it (it caught the engine-type import in M0).
+The registry is a dozen lines and keeps keyboard shortcuts (`C` → chord text) possible without coupling the streams.
+Rejected: letting `ui/shell` import `ui/chords` (couples the parallel streams); a global DOM id lookup (fragile, invisible to types).

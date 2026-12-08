@@ -19,3 +19,15 @@ Oldest first. Append new entries at the bottom; never rewrite old ones. Hub-only
   `parseProgression` no longer takes the key, and `renderChordTrack` is no longer memoized on it; added a key-independence test to stream A.
 - Decided: D-019. This also settles the open numeral-convention question.
 - State at end: plan updated on the hub branch; next is M0 Foundation.
+
+## 2026-12-08: M0 Foundation built
+- Did: Vite + React + TS (strict, `noUncheckedIndexedAccess`, `@/` alias), pnpm, Biome, Vitest, Playwright, CI workflow. `src/model` (contract types, constants, factories, time, pure ops, `migrate`),
+  `src/theory` (real `scalePitchClasses`/`pitchName`/`pitchClassName`; naive free-mode triad stub per D-019), `src/engine` (types, pure `buildSchedule`, fake engine, Tone stub with one PolySynth),
+  `src/store` (zustand, `createAppStore`, minimal snapshot history), `src/ui/*` placeholders in each owner's folder, `src/app` (wiring, temporary localStorage save, `?engine=fake`),
+  `tests/architecture.test.ts` (import rules) and `tests/e2e/smoke.spec.ts` (6 flows).
+- Verified: `pnpm check` (types, lint, 50 unit tests), `pnpm build` and `pnpm test:e2e` (6 tests) all pass. The real Tone engine was driven in headless Chromium: locked → playing → stopped via the Play button and Space, no console errors.
+- Not verified: sound (no audio in the container, so nothing was listened to); the CI workflow has not run on GitHub.
+- Decided: D-020 (UI features talk only through `ui/common`, with a focus registry for shortcuts). The architecture test caught the first violation and the code was fixed instead of loosening the rule.
+- Notes: installed versions are newer majors than the docs assumed (TypeScript 7, Vite 8, Vitest 5, Biome 2.6, React 19.3, Tone 15); all worked without changes except small Tone typing fixes. Biome excludes `*.md`.
+  The M0 stub history has no gesture grouping or chord-text coalescing yet (stream D, as planned); `beginGesture`/`endGesture` are no-ops.
+- State at end: M0 is code-complete on `claude/nifty-goldberg-tx32ri`; waiting on the M0 gate review.

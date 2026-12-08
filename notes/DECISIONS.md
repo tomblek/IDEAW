@@ -1,6 +1,7 @@
 # Recent decisions
 Newest first. Keep the latest 10. The full reasoning, and anything older, is in docs/DECISION-LOG.md.
 
+- **D-020 (2026-12-08): UI features talk only through `ui/common`.** Engine hooks/types and a focus registry live there; no feature imports another.
 - **D-019 (2026-12-08): chords are letters, never key-relative.** No Roman numerals; the key doesn't affect parsing, spelling or voicing.
 - **D-018 (2026-12-08): memory layout.** CLAUDE.md = brief, docs/ = stable references, notes/ = session memory (hub only); streams write notes/streams/<ID>.md.
 - **D-017 (2026-12-08): ≤4 tracks, ≤1 chord track.** One clear harmonic context; use Bake for a second chord layer.
@@ -10,4 +11,3 @@ Newest first. Keep the latest 10. The full reasoning, and anything older, is in 
 - **D-008 (2026-12-08): integer ticks, PPQ 480.** Beat = quarter note; 4/4 and 3/4 only.
 - **D-007 (2026-12-08): zustand + snapshot undo.** Cap 100; gestures grouped; chord-text edits coalesced.
 - **D-006 (2026-12-08): chord text is the source of truth.** Notes are derived; Bake for hand edits.
-- **D-004 (2026-12-08): Tone.js only inside src/engine, behind AudioEngine.** A fake engine for tests.
