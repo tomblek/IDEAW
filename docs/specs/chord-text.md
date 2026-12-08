@@ -157,3 +157,80 @@ Further fixtures (all in `src/theory/voicing.test.ts`; notes bass first, then up
 | `C G7` | C3 C4 E4 G4 · G2 B3 D4 F4 G4 (3 → 4 voices) |
 
 These were worked out by hand from the rules above; each still needs a listening check (docs/PLAN.md).
+
+## 8. Idea generator (`generateIdea`, stream L)
+
+A dice for sketching: one call gives a diatonic progression as chord text plus a short melody over it. Pure and seeded, so the
+same `{ key, lengthBars, beatsPerBar, seed }` always gives the same idea. The key picks the chords here (D-019 still holds for parsing:
+the output is plain letter-name chord text). It is a starting point to edit, not a composer.
+
+```ts
+generateIdea({ key, lengthBars, beatsPerBar, seed }) → { chordText: string; notes: Omit<Note, 'id'>[]; progression: string /* row id */ }
+generateMotif({ key, chordText, lengthBars, beatsPerBar, seed }) → Omit<Note, 'id'>[]   // melody only, over given chord text
+```
+
+**RNG.** mulberry32 on `seed >>> 0`. `generateIdea` draws the progression row, then a motif seed, from its RNG, and calls `generateMotif`
+with that seed (so rerolling only the melody is `generateMotif` with a new seed). `generateMotif` draws cell A, a coin for "B = A", cell B, then one contour step per cell note, in that order.
+
+### 8.1 Progressions
+
+One chord per bar, four bars, written in bar mode (`| C | G | Am | F |`). Degrees are scale degrees (1 = tonic) and
+use the key's diatonic chord quality (`diatonicTriads`); "7ths" rows add the diatonic seventh (`maj7`, `m7`, `7`).
+The row is chosen uniformly by the RNG among the rows of the key's mode. Expected text in C major and A minor:
+
+| Row id | Mode | Degrees | 7ths | C major / A minor |
+|---|---|---|---|---|
+| `pop` | major | I V vi IV | no | `\| C \| G \| Am \| F \|` |
+| `fifties` | major | I vi IV V | no | `\| C \| Am \| F \| G \|` |
+| `axis` | major | vi IV I V | no | `\| Am \| F \| C \| G \|` |
+| `lift` | major | I IV vi V | no | `\| C \| F \| Am \| G \|` |
+| `climb` | major | I iii IV V | no | `\| C \| Em \| F \| G \|` |
+| `two-five` | major | ii V I vi | yes | `\| Dm7 \| G7 \| Cmaj7 \| Am7 \|` |
+| `turnaround` | major | I vi ii V | no | `\| C \| Am \| Dm \| G \|` |
+| `plagal` | major | IV I V vi | no | `\| F \| C \| G \| Am \|` |
+| `andalus` | minor | i VII VI VII | no | `\| Am \| G \| F \| G \|` |
+| `epic` | minor | i VI III VII | no | `\| Am \| F \| C \| G \|` |
+| `dark` | minor | i iv VII III | no | `\| Am \| Dm \| G \| C \|` |
+| `rise` | minor | i III VII VI | no | `\| Am \| C \| G \| F \|` |
+| `drift` | minor | i VI iv v | no | `\| Am \| F \| Dm \| Em \|` |
+| `slow` | minor | i iv VI VII | no | `\| Am \| Dm \| F \| G \|` |
+| `minor-7ths` | minor | i iv VII III | yes | `\| Am7 \| Dm7 \| G7 \| Cmaj7 \|` |
+
+**Fitting the loop** (`lengthBars` = L; the four chords are c1…c4):
+- L ≥ 4: the four bars above, one chord each. The lane's loop fill repeats them (text stays short even at 32 bars).
+- L = 3: `| c1 | c2 | c3 c4 |`. L = 2: `| c1 c2 | c3 c4 |`. L = 1: `| c1 c2 |` (the first half of the progression).
+- Other keys are transpositions: the same degrees in the key's own scale, names from `pitchClassName` (sharps only).
+
+### 8.2 Melody ("motif")
+
+One bar rhythm per bar, drawn from the cell tables below; the melody covers the whole loop (`lengthBars`).
+A **phrase** is two bars: cell A, then cell B (B is A again with probability ½, else another cell). Bar *i* uses phrase bar `i mod 2`.
+Cells are lists of `[startEighth, lengthEighths]`; every cell starts on the downbeat, and a bar's notes end by the bar line.
+
+| Id | 4/4 (8 eighths) | Id | 3/4 (6 eighths) |
+|---|---|---|---|
+| `c1` | [0,3] [3,1] [4,2] [6,2] | `w1` | [0,3] [3,1] [4,2] |
+| `c2` | [0,2] [2,1] [3,1] [4,4] | `w2` | [0,2] [2,2] [4,2] |
+| `c3` | [0,1] [1,1] [2,2] [4,2] [6,2] | `w3` | [0,1] [1,1] [2,2] [4,2] |
+| `c4` | [0,4] [4,2] [6,2] | `w4` | [0,4] [4,2] |
+| `c5` | [0,2] [2,2] [4,1] [5,1] [6,2] | `w5` | [0,3] [3,3] |
+| `c6` | [0,3] [3,3] [6,2] | `w6` | [0,2] [2,2] (rest to the bar line) |
+| `c7` | [0,2] [2,2] [4,2] (rest to the bar line) | | |
+
+**Pitch rules** (tested):
+1. **Range:** every pitch in `[60, 84]` (C4–C6), centered near C5 (72).
+2. **In key:** every note is in the key's scale (chord tones of diatonic chords are, so this never conflicts).
+3. **Strong beats are chord tones:** a note that starts on the downbeat of a bar, or (4/4) on beat 3, is a pitch class of the chord sounding
+   at that tick (chords from `parseProgression` of the idea's own text, repeated over the loop). The first note of the melody is the chord tone nearest 72.
+4. **Elsewhere mostly stepwise:** each non-strong note moves from the previous note by a *contour step* in scale steps, drawn per
+   phrase position (so bars repeat their shape): −2 · −1 · −1 · 0 · +1 · +1 · +2 (equal chance among these seven entries).
+   A strong-beat note takes the chord tone nearest to `previous + 2 × step` semitones (so the line still follows the contour).
+   Moves are clamped to the range; ties go to the lower pitch.
+5. **Ends on a chord tone:** the last note of the loop is a chord tone of the chord sounding there (nearest the previous note).
+6. **Rhythm:** a note lasts to the next onset of its cell (or the cell's stated length); notes never overlap and never cross the loop end.
+   Velocity 100 on a downbeat, 90 elsewhere.
+7. Melody over text that has no chord at a tick (rest, or an error) falls back to the key's tonic triad there.
+
+Fixtures (each is a test in `src/theory/idea.test.ts`): every row above yields its table text; every seed gives a parse with no errors and
+`bars ≤ max(L, 4)`; rules 1–6 hold for major and minor, 3/4 and 4/4, `lengthBars` 1–32 over many seeds; the same seed gives the same idea;
+a pinned idea for `{ key: C major, lengthBars: 4, beatsPerBar: 4, seed: 1 }`.

@@ -31,6 +31,7 @@ test('F2 typing: chord blocks follow the text and a bad chord is flagged', async
 test('F2 picker: roots, qualities and bass write the same text you could type', async ({
   page,
 }) => {
+  await page.getByTestId('picker-toggle').click(); // closed by default (D-048)
   await page.getByTestId('chord-input').fill('');
   await page.getByTestId('pick-root-D').click();
   await page.getByTestId('pick-quality-m7').click();
@@ -46,6 +47,7 @@ test('F2 picker: roots, qualities and bass write the same text you could type', 
 test('F2 picker: bar mode appends a bar, and a click replaces or removes the selected chord', async ({
   page,
 }) => {
+  await page.getByTestId('picker-toggle').click(); // closed by default (D-048)
   await page.getByTestId('chord-input').fill('| C | Am | F |');
   await page.getByTestId('pick-inkey-G').click();
   expect(await chordText(page)).toBe('| C | Am | F | G |');
@@ -61,6 +63,7 @@ test('F2 picker: bar mode appends a bar, and a click replaces or removes the sel
 });
 
 test('D-019: changing the key changes the in-key row, never the chord text', async ({ page }) => {
+  await page.getByTestId('picker-toggle').click(); // closed by default (D-048)
   await page.getByTestId('chord-input').fill('C Am F G');
   await expect(page.getByTestId('pick-inkey-Dm')).toBeVisible();
   await page.evaluate(() =>

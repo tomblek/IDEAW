@@ -6,19 +6,22 @@ import {
   type BassStyle,
   type ChordEvent,
   generateBass,
+  generateIdea,
+  generateMotif,
   loopNotes,
   parseProgression,
   placeholders,
   suggestNext,
   voiceProgression,
 } from '@/theory';
-import { Button, registerFocusTarget, Select, useEngine } from '@/ui/common';
+import { Button, registerFocusTarget, Select, useEngine, useShortcut } from '@/ui/common';
 import { bassTarget } from './bassFill';
 import { ChordBlocks } from './ChordBlocks';
 import styles from './ChordLane.module.css';
 import { ChordPicker } from './ChordPicker';
 import { ChordText } from './ChordText';
 import { appendChord, removeChord, replaceChord } from './chordText';
+import { ideaTarget } from './ideaTarget';
 
 const MIN_OCTAVE = 2;
 const MAX_OCTAVE = 6;
@@ -41,9 +44,10 @@ const PICKER_KEY = 'ideaw.chordPicker';
 
 function readPickerOpen(): boolean {
   try {
-    return localStorage.getItem(PICKER_KEY) !== 'closed';
+    // Closed by default (D-048); a saved choice still wins.
+    return localStorage.getItem(PICKER_KEY) === 'open';
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -61,6 +65,9 @@ export function ChordLane() {
     deleteNotes,
     beginGesture,
     endGesture,
+    selectTrack,
+    undo,
+    redo,
   } = useApp((s) => s.actions);
   const engine = useEngine();
   const input = useRef<HTMLTextAreaElement>(null);
@@ -75,6 +82,44 @@ export function ChordLane() {
   const text = track?.kind === 'chords' ? track.text : '';
   const beatsPerBar = sketch.beatsPerBar;
   const progression = useMemo(() => parseProgression(text, { beatsPerBar }), [text, beatsPerBar]);
+
+  function togglePicker() {
+    const next = !pickerOpen;
+    setPickerOpen(next);
+    try {
+      localStorage.setItem(PICKER_KEY, next ? 'open' : 'closed');
+    } catch {
+      /* private mode: the toggle still works for this visit */
+    }
+  }
+
+  /**
+   * Roll an idea: new chords and a new melody in the target note track, one undo step (spec §8).
+   * With `motifOnly` the chords stay and only the melody is rerolled over them.
+   */
+  function rollIdea(motifOnly: boolean) {
+    if (track?.kind !== 'chords') return;
+    const target = ideaTarget(sketch.tracks, selectedTrackId);
+    if (!target) return;
+    const seed = Math.floor(Math.random() * 4294967296);
+    const { key, lengthBars } = sketch;
+    const input = { key, lengthBars, beatsPerBar: sketch.beatsPerBar, seed };
+    const idea = motifOnly
+      ? { chordText: track.text, notes: generateMotif({ ...input, chordText: track.text }) }
+      : generateIdea(input);
+    beginGesture();
+    if (!motifOnly) setChordText(track.id, idea.chordText);
+    deleteNotes(
+      target.id,
+      target.notes.map((n) => n.id),
+    );
+    addNotes(target.id, idea.notes);
+    endGesture();
+    selectTrack(target.id);
+  }
+
+  useShortcut('shift+c', togglePicker);
+  useShortcut('shift+i', () => rollIdea(false));
 
   if (track?.kind !== 'chords') {
     return (
@@ -100,6 +145,7 @@ export function ChordLane() {
     : null;
   const suggestions = hole ? suggestNext(prevChord, sketch.key) : [];
   const fillTarget = bassTarget(sketch.tracks, selectedTrackId);
+  const rollTarget = ideaTarget(sketch.tracks, selectedTrackId);
 
   function pickSuggestion(symbol: string) {
     if (!hole) return;
@@ -150,16 +196,6 @@ export function ChordLane() {
     setSelected(null);
   }
 
-  function togglePicker() {
-    const next = !pickerOpen;
-    setPickerOpen(next);
-    try {
-      localStorage.setItem(PICKER_KEY, next ? 'open' : 'closed');
-    } catch {
-      /* private mode: the toggle still works for this visit */
-    }
-  }
-
   function onKeyDown(e: React.KeyboardEvent) {
     const typing =
       e.target instanceof HTMLElement && /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName);
@@ -191,6 +227,8 @@ export function ChordLane() {
         selected={selectedEvent ? selectedEvent.src : null}
         onChange={(t) => setChordText(trackId, t)}
         onCaret={setCaret}
+        onUndo={undo}
+        onRedo={redo}
         inputRef={input}
       />
       <ul className={styles.errors} data-testid="chord-errors">
@@ -254,7 +292,7 @@ export function ChordLane() {
         <Button
           data-testid="picker-toggle"
           pressed={pickerOpen}
-          title="Show or hide the chord picker"
+          title="Show or hide the chord picker (Shift C)"
           onClick={togglePicker}
         >
           Pick
@@ -278,6 +316,18 @@ export function ChordLane() {
           onClick={fillBass}
         >
           Fill bass
+        </Button>
+        <Button
+          data-testid="idea-roll"
+          disabled={!rollTarget}
+          title={
+            rollTarget
+              ? `Roll new chords and a melody into "${rollTarget.name}" (Shift I; Shift+click keeps the chords). One undo step.`
+              : 'Add a note track first'
+          }
+          onClick={(e) => rollIdea(e.shiftKey)}
+        >
+          <span aria-hidden="true">🎲</span> Idea
         </Button>
         <Button
           data-testid="chord-bake"
