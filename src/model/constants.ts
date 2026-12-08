@@ -4,7 +4,7 @@ import type { InstrumentId } from './types';
 export const PPQ = 480;
 
 export const LIMITS = {
-  maxTracks: 4,
+  maxTracks: 6, // D-021 (was 4 in D-017)
   maxChordTracks: 1,
   minBars: 1,
   maxBars: 32,

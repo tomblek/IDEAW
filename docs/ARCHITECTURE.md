@@ -143,11 +143,11 @@ export interface Sketch {
   beatsPerBar: 3 | 4;  // beat = quarter note
   lengthBars: number;  // loop length, 1–32
   key: Key;
-  tracks: Track[];     // 1–4, at most 1 ChordTrack (D-017)
+  tracks: Track[];     // 1–6 (D-021), at most 1 ChordTrack (D-017)
 }
 ```
 
-`src/model/constants.ts`: `PPQ = 480`, `LIMITS = { maxTracks: 4, maxChordTracks: 1, minBars: 1, maxBars: 32, minBpm: 40, maxBpm: 240, minPitch: 21, maxPitch: 108 }`.
+`src/model/constants.ts`: `PPQ = 480`, `LIMITS = { maxTracks: 6, maxChordTracks: 1, minBars: 1, maxBars: 32, minBpm: 40, maxBpm: 240, minPitch: 21, maxPitch: 108 }`.
 `src/model/factories.ts`: `createDefaultSketch()`, `createNoteTrack(partial?)`, `createChordTrack(partial?)`.
 `src/model/time.ts`: `ticksPerBar(sketch)`, `loopTicks(sketch)`, `snapTick(t, grid)`, `GRID = { q: 480, e: 240, s: 120, et: 160 }`.
 `src/model/ops.ts`: pure functions `(sketch, args) → sketch` for every store action (the store wraps them).

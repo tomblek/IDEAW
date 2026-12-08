@@ -157,3 +157,11 @@ earlier plan of stream A exporting `focusChordInput()` for the shell to call, wh
 Why: ARCHITECTURE §3 forbids UI features importing each other, and `tests/architecture.test.ts` enforces it (it caught the engine-type import in M0).
 The registry is a dozen lines and keeps keyboard shortcuts (`C` → chord text) possible without coupling the streams.
 Rejected: letting `ui/shell` import `ui/chords` (couples the parallel streams); a global DOM id lookup (fragile, invisible to types).
+
+## D-021 · 2026-12-08 · At most 6 tracks (was 4)
+Status: active
+Decision: a sketch has 1–6 tracks. The limit of one chord track from D-017 stays. `LIMITS.maxTracks` is 6, and track-select shortcuts are <kbd>1</kbd>–<kbd>6</kbd>.
+Why: the user asked for it at the M0 contract review. Four leaves little room beyond chords, melody and bass; six allows a counter-line,
+a pad, or a Baked chord layer. It is still small enough that every track fits on screen and no mixer is needed.
+Rejected: unlimited tracks (that is a DAW, principle 3); keeping 4.
+Amends: D-017 and the "at most 4 MIDI tracks" wording in D-001 and PRODUCT.md (the log stays append-only).

@@ -82,15 +82,16 @@ describe('store', () => {
   it('respects track limits and keeps the selection valid on removal', () => {
     const { get, a } = setup();
     expect(a.addTrack('chords')).toBeNull(); // only one chord track (D-017)
-    const id = a.addTrack('notes');
+    let id: string | null = null;
+    for (let i = get().sketch.tracks.length; i < 6; i++) id = a.addTrack('notes');
     expect(id).not.toBeNull();
     expect(get().selectedTrackId).toBe(id);
-    expect(a.addTrack('notes')).toBeNull(); // 4 tracks max
+    expect(a.addTrack('notes')).toBeNull(); // 6 tracks max (D-021)
     a.removeTrack(id ?? '');
-    expect(get().sketch.tracks).toHaveLength(3);
+    expect(get().sketch.tracks).toHaveLength(5);
     expect(get().sketch.tracks.some((t) => t.id === get().selectedTrackId)).toBe(true);
     a.undo(); // the removed track comes back
-    expect(get().sketch.tracks).toHaveLength(4);
+    expect(get().sketch.tracks).toHaveLength(6);
   });
   it('sets chord text and bakes the chord track into notes', () => {
     const { get, a } = setup();
@@ -106,7 +107,8 @@ describe('store', () => {
   it('bake refuses a note track and a full sketch', () => {
     const { get, a } = setup();
     expect(a.bakeChordTrack(get().sketch.tracks[1]?.id ?? '')).toBeNull();
-    a.addTrack('notes');
+    while (a.addTrack('notes')) {} // fill the sketch to the cap
+    expect(get().sketch.tracks).toHaveLength(6);
     expect(a.bakeChordTrack(get().sketch.tracks[0]?.id ?? '')).toBeNull();
   });
   it('loadSketch replaces the document and clears history', () => {

@@ -61,12 +61,13 @@ describe('ops', () => {
     const t = ops.setSketchProps(s, { bpm: 999, lengthBars: 0, name: '  ' });
     expect([t.bpm, t.lengthBars, t.name]).toEqual([240, 1, s.name]);
   });
-  it('enforces the track limits (D-017)', () => {
+  it('enforces the track limits (D-017, D-021)', () => {
     let s = createDefaultSketch();
     expect(ops.canAddTrack(s, 'chords')).toBe(false); // already has one
     expect(ops.addTrack(s, createChordTrack())).toBe(s);
-    s = ops.addTrack(s, createNoteTrack());
-    expect(s.tracks).toHaveLength(4);
+    for (let i = s.tracks.length; i < 6; i++) s = ops.addTrack(s, createNoteTrack());
+    expect(s.tracks).toHaveLength(6);
+    expect(ops.canAddTrack(s, 'notes')).toBe(false);
     expect(ops.addTrack(s, createNoteTrack())).toBe(s);
   });
   it('never removes the last track', () => {

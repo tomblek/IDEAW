@@ -57,7 +57,7 @@ export function updateTrack(
   });
 }
 
-/** Never removes the last track (a sketch has 1–4). */
+/** Never removes the last track (a sketch has 1–6). */
 export function removeTrack(sketch: Sketch, id: Id): Sketch {
   if (sketch.tracks.length <= 1 || !sketch.tracks.some((t) => t.id === id)) return sketch;
   return { ...sketch, tracks: sketch.tracks.filter((t) => t.id !== id) };

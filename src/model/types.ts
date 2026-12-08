@@ -60,5 +60,5 @@ export interface Sketch {
   beatsPerBar: 3 | 4; // the beat is a quarter note
   lengthBars: number; // loop length, 1–32
   key: Key;
-  tracks: Track[]; // 1–4, at most one ChordTrack (D-017)
+  tracks: Track[]; // 1–6 (D-021), at most one ChordTrack (D-017)
 }
