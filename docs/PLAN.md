@@ -19,9 +19,9 @@ A **hub** session on `main` merges streams and keeps the shared notes.
 | 2 | **G Live input** (keyboard, MIDI, record) | `ws/g-input` | merged to the hub branch (2026-12-08) |
 | 2 | **H Harmony helpers** (patterns, auto-bass, suggestions) | `ws/h-harmony` | merged to the hub branch (2026-12-08) |
 | 2 | **I Melody helpers** (ghosts, scale snap, tools) | `ws/i-melody` | merged to the hub branch (2026-12-08) |
-| 3 | **J Quick capture** (tap tempo, sketch switcher, metronome state, shell leftovers) | `ws/j-quick` | in progress (session_01XCp9Lp2vaVDZUpKjA9NSY5) |
-| 3 | **K Velocity** (velocity lane, roll leftovers) | `ws/k-velocity` | in progress (session_01XCp9LoEfjokRgG9pzei68t) |
-| 3 | **L Ideas** (random idea generator, chord picker default, chord-text undo) | `ws/l-ideas` | in progress (session_01XCp9Lnmc4deTDP2mEn6etN) |
+| 3 | **J Quick capture** (tap tempo, sketch switcher, metronome state, shell leftovers) | `ws/j-quick` | merged to the hub branch (2026-12-08) |
+| 3 | **K Velocity** (velocity lane, roll leftovers) | `ws/k-velocity` | merged to the hub branch (2026-12-08) |
+| 3 | **L Ideas** (random idea generator, chord picker default, chord-text undo) | `ws/l-ideas` | merged to the hub branch (2026-12-08) |
 
 Statuses: `not started` → `in progress` → `ready to merge` → `merged`, or `blocked on X`.
 
@@ -312,33 +312,33 @@ events with `defaultPrevented`. That ends the double handling of <kbd>Del</kbd> 
 
 Owns `src/ui/shell/**`, `src/ui/sketchbook/**`, `src/ui/common/**`, `src/ui/tracks/**`, `src/input/**`. Size: M.
 
-- [ ] **Tap tempo:** a `Tap` button next to the BPM and the <kbd>T</kbd> shortcut. A pure `tapTempo(timestamps)`: the mean of the last four intervals, reset after a 2 s gap, needs 2 taps, clamped to 40–240. One tap session = one undo step (`beginGesture`/`endGesture`).
-- [ ] **Quick switcher:** <kbd>Ctrl/⌘ K</kbd> opens a small overlay inside the sketchbook feature: sketches newest first, type to filter by name, <kbd>↑</kbd><kbd>↓</kbd> + <kbd>Enter</kbd> opens (through the sketchbook service, which clears undo, D-046), <kbd>Esc</kbd> closes and restores focus. Opens without a perceptible delay.
-- [ ] **Metronome state** moves out of `TransportBar` React state into `ui/common` (a tiny external store with `useMetronome`, `getMetronome`, `setMetronome`), remembered in `localStorage`. In `input/`, replace the `metronomeAfterCountIn` boolean with `getMetronome?: () => boolean`, so the count-in restores whatever Click was. Expose both; the hub wires `main.tsx`.
-- [ ] **Registry:** the global shortcut registry skips events with `defaultPrevented` (the J↔K rule above).
-- [ ] **New sketches get distinct names:** when `New` would create a name that is already in the sketchbook, add a suffix (`Sketch 12-08 21:14 (2)`).
-- [ ] Export menu: the "WAV file" label no longer wraps.
-- [ ] Tests: `tapTempo` table test; switcher filter/order unit test; input test for `getMetronome`; e2e `j-quick.spec.ts` (tap four times → BPM changes in one undo step; <kbd>Ctrl K</kbd> switches sketch by keyboard; Click state survives a count-in).
+- [x] **Tap tempo:** a `Tap` button next to the BPM and the <kbd>T</kbd> shortcut. A pure `tapTempo(timestamps)`: the mean of the last four intervals, reset after a 2 s gap, needs 2 taps, clamped to 40–240. One tap session = one undo step (`beginGesture`/`endGesture`).
+- [x] **Quick switcher:** <kbd>Ctrl/⌘ K</kbd> opens a small overlay inside the sketchbook feature: sketches newest first, type to filter by name, <kbd>↑</kbd><kbd>↓</kbd> + <kbd>Enter</kbd> opens (through the sketchbook service, which clears undo, D-046), <kbd>Esc</kbd> closes and restores focus. Opens without a perceptible delay.
+- [x] **Metronome state** moves out of `TransportBar` React state into `ui/common` (a tiny external store with `useMetronome`, `getMetronome`, `setMetronome`), remembered in `localStorage`. In `input/`, replace the `metronomeAfterCountIn` boolean with `getMetronome?: () => boolean`, so the count-in restores whatever Click was. Expose both; the hub wires `main.tsx`.
+- [x] **Registry:** the global shortcut registry skips events with `defaultPrevented` (the J↔K rule above).
+- [x] **New sketches get distinct names:** when `New` would create a name that is already in the sketchbook, add a suffix (`Sketch 12-08 21:14 (2)`).
+- [x] Export menu: the "WAV file" label no longer wraps.
+- [x] Tests: `tapTempo` table test; switcher filter/order unit test; input test for `getMetronome`; e2e `j-quick.spec.ts` (tap four times → BPM changes in one undo step; <kbd>Ctrl K</kbd> switches sketch by keyboard; Click state survives a count-in).
 
 ### Stream K: Velocity (M4)
 
 Owns `src/ui/pianoroll/**`. Size: S–M.
 
-- [ ] **Velocity lane:** a strip under the notes (one bar per note, height = velocity 1–127, the track's colour, selected notes highlighted). Drag a bar to set its velocity; if the bar is in the selection, every selected note moves by the same amount (clamped), like D-039. One drag = one undo step (D-025). Toggle: a toolbar button and <kbd>Alt</kbd>+<kbd>V</kbd>. **Default off** (principle 1: velocity is polish); the state is remembered in `localStorage`.
-- [ ] Pure geometry for the lane (value ↔ pixel, bar hit-test, shift-by-delta with clamping), unit tested.
-- [ ] **Leftovers:** chord-tone ghosts follow the chord track's mute (hidden while it is muted) and no longer tint every octave without reason (decide the range, record it as a proposed decision); Del and <kbd>Ctrl/⌘ D</kbd> in the roll call `preventDefault` (the J↔K rule); the roll's stale hint tooltip is updated.
-- [ ] Export `getRollGrid(): Tick` (the current snap in ticks) from `ui/pianoroll/index.ts`. The hub wires it into `createInput({ getGrid })`, so recording quantizes to the roll's snap.
-- [ ] Tests: geometry; e2e `k-velocity.spec.ts` (toggle lane, drag changes `velocity` in the store, undo restores it in one step).
+- [x] **Velocity lane:** a strip under the notes (one bar per note, height = velocity 1–127, the track's colour, selected notes highlighted). Drag a bar to set its velocity; if the bar is in the selection, every selected note moves by the same amount (clamped), like D-039. One drag = one undo step (D-025). Toggle: a toolbar button and <kbd>Alt</kbd>+<kbd>V</kbd>. **Default off** (principle 1: velocity is polish); the state is remembered in `localStorage`.
+- [x] Pure geometry for the lane (value ↔ pixel, bar hit-test, shift-by-delta with clamping), unit tested.
+- [x] **Leftovers:** chord-tone ghosts follow the chord track's mute (hidden while it is muted) and no longer tint every octave without reason (decide the range, record it as a proposed decision); Del and <kbd>Ctrl/⌘ D</kbd> in the roll call `preventDefault` (the J↔K rule); the roll's stale hint tooltip is updated.
+- [x] Export `getRollGrid(): Tick` (the current snap in ticks) from `ui/pianoroll/index.ts`. The hub wires it into `createInput({ getGrid })`, so recording quantizes to the roll's snap.
+- [x] Tests: geometry; e2e `k-velocity.spec.ts` (toggle lane, drag changes `velocity` in the store, undo restores it in one step).
 
 ### Stream L: Ideas (M4)
 
 Owns `src/theory/**`, `src/ui/chords/**`, `docs/specs/chord-text.md`. Size: M.
 
-- [ ] **Random idea generator:** pure `generateIdea({ key, lengthBars, beatsPerBar, seed })` in `theory` (seeded RNG, so tests are exact) returning chord text and a motif (`Omit<Note,'id'>[]`). Progressions come from common diatonic patterns in the key (write the table into the spec, with a test row each); the motif is one or two bars of a small rhythm-cell table, chord tones on strong beats, mostly stepwise, around octave 5, ending on a chord tone, repeated to fill the loop. Add the rules to `docs/specs/chord-text.md` (or a new spec section) before the code.
-- [ ] **UI:** an `Idea` (dice) button in the chord lane plus a free shortcut (propose one; it must not collide with the table in PRODUCT.md or with keys mode). One press replaces the chord text and the target melody track's notes in **one undo step**, then keeps playing. Target track: the selected note track, else the first non-bass note track. Optional if cheap: <kbd>Shift</kbd>+click rerolls only the motif.
-- [ ] **Chord picker closed by default**, <kbd>Shift</kbd>+<kbd>C</kbd> toggles it (D-048). A saved `ideaw.chordPicker` value still wins.
-- [ ] **Native undo in the chord textarea:** `Ctrl/⌘ Z` and `Shift Ctrl/⌘ Z` inside the textarea call the store's undo and redo (intercept `beforeinput` with `historyUndo`/`historyRedo`), so the textarea and the store history can't diverge.
-- [ ] Tests: every generated progression parses with no errors and uses only in-key chords; every motif note is in the key, within the loop, in range, with no overlaps; chord tones on downbeats (check against `parseProgression`); same seed gives the same idea; major and minor, 3/4 and 4/4, 1–32 bars. e2e `l-ideas.spec.ts` (picker starts closed, <kbd>Shift C</kbd> opens it; the Idea button changes text and notes, and one undo restores both).
+- [x] **Random idea generator:** pure `generateIdea({ key, lengthBars, beatsPerBar, seed })` in `theory` (seeded RNG, so tests are exact) returning chord text and a motif (`Omit<Note,'id'>[]`). Progressions come from common diatonic patterns in the key (write the table into the spec, with a test row each); the motif is one or two bars of a small rhythm-cell table, chord tones on strong beats, mostly stepwise, around octave 5, ending on a chord tone, repeated to fill the loop. Add the rules to `docs/specs/chord-text.md` (or a new spec section) before the code.
+- [x] **UI:** an `Idea` (dice) button in the chord lane plus a free shortcut (propose one; it must not collide with the table in PRODUCT.md or with keys mode). One press replaces the chord text and the target melody track's notes in **one undo step**, then keeps playing. Target track: the selected note track, else the first non-bass note track. Optional if cheap: <kbd>Shift</kbd>+click rerolls only the motif.
+- [x] **Chord picker closed by default**, <kbd>Shift</kbd>+<kbd>C</kbd> toggles it (D-048). A saved `ideaw.chordPicker` value still wins.
+- [x] **Native undo in the chord textarea:** `Ctrl/⌘ Z` and `Shift Ctrl/⌘ Z` inside the textarea call the store's undo and redo (intercept `beforeinput` with `historyUndo`/`historyRedo`), so the textarea and the store history can't diverge.
+- [x] Tests: every generated progression parses with no errors and uses only in-key chords; every motif note is in the key, within the loop, in range, with no overlaps; chord tones on downbeats (check against `parseProgression`); same seed gives the same idea; major and minor, 3/4 and 4/4, 1–32 bars. e2e `l-ideas.spec.ts` (picker starts closed, <kbd>Shift C</kbd> opens it; the Idea button changes text and notes, and one undo restores both).
 
 **Merge gate (hub):** merge J, K, L on a scratch integration branch, wire `main.tsx`, update PRODUCT.md, run `pnpm check`, `pnpm test:e2e`, `pnpm build`, and look at a screenshot.
 **Listening checks owed** (the cloud has no audio): count-in with Click on and off, a few rolled ideas (do they sound musical?), velocity changes audible on the loop, plus the checks still open from Phase 2.

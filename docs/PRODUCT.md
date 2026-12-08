@@ -47,12 +47,13 @@
 - **Chord picker:** a click-to-build alternative to typing (D-022). Pick a root and a quality, or one of the key's in-key chords → it is appended to the text and auditioned;
   with a chord block selected it replaces that chord, and <kbd>⌫</kbd> removes it. It only edits the text, so undo, Bake and export work unchanged.
 - **Piano roll:** draw, move, resize, delete, select, duplicate and transpose notes; snap 1/4, 1/8, 1/16 or 1/8T; click to hear a note; playhead.
-- **Transport:** play/stop (always loops), BPM, loop length, meter, key, metronome.
+- **Transport:** play/stop (always loops), BPM (type, drag or tap a tempo), loop length, meter, key, metronome (remembered).
 - **Track controls:** instrument preset, volume, mute, solo, rename, add/remove.
-- **Sketchbook:** autosave, list by last edited, new, duplicate ("variation"), rename, delete. Reopens the last sketch.
+- **Sketchbook:** autosave, list by last edited, new, duplicate ("variation"), rename, delete. Reopens the last sketch. <kbd>Ctrl/⌘ K</kbd> jumps to another sketch by name.
 - **Export:** MIDI (one MIDI track per sketch track; chords baked), WAV (N loops), JSON backup and import.
 - **Helpers:** scale-row highlight, chord-tone ghosts behind the melody, scale snap, auto-bass from chords,
-  chord rhythm patterns, computer-keyboard and Web MIDI note input with recording.
+  chord rhythm patterns, computer-keyboard and Web MIDI note input with recording, a velocity lane under the roll (off by default),
+  and a random idea generator (a progression plus a melody in the sketch's key; one undo step, D-047).
 
 ### Out of v1 (do not build; send these to the real DAW)
 
@@ -62,7 +63,6 @@
 - Accounts, cloud sync, collaboration
 - Mobile-first or touch-first UI (target: latest desktop Chrome)
 - Notation or score view
-- Velocity editing lane *(backlog)*
 
 New feature ideas go into the backlog in [`PLAN.md`](PLAN.md#backlog-phase-3), not into code.
 
@@ -95,7 +95,7 @@ New feature ideas go into the backlog in [`PLAN.md`](PLAN.md#backlog-phase-3), n
 ```
 
 - The **chord lane is always visible**: it is the harmonic context for everything else.
-- The **chord picker** sits under the chord text input (roots, qualities, in-key chords) and can be hidden to keep the lane compact. Stream A proposes its toggle shortcut.
+- The **chord picker** sits under the chord text input (roots, qualities, in-key chords). It **starts closed**; <kbd>Shift</kbd>+<kbd>C</kbd> or the `Pick` button shows and hides it, and a saved choice wins (D-048).
 - The **piano roll shows the selected note track**. The chord lane and piano roll share one horizontal zoom and scroll, so bars line up.
 - Visual direction: dark, compact and calm, like a hardware groovebox rather than a full DAW. No modal dialogs on the main path.
 
@@ -119,5 +119,8 @@ New feature ideas go into the backlog in [`PLAN.md`](PLAN.md#backlog-phase-3), n
 | <kbd>↑</kbd><kbd>↓</kbd> / <kbd>⇧↑</kbd><kbd>⇧↓</kbd> | Transpose a semitone / an octave | <kbd>←</kbd><kbd>→</kbd> | Nudge by the snap value |
 | <kbd>Alt 1</kbd>–<kbd>Alt 4</kbd> | Snap 1/4, 1/8, 1/16, 1/8T | <kbd>Ctrl/⌘ E</kbd> | Export menu |
 | <kbd>R</kbd> | Arm or disarm recording | <kbd>Alt N</kbd> | New sketch |
+| <kbd>T</kbd> | Tap tempo (tap the beat; a pause of 2 s starts over) | <kbd>Ctrl/⌘ K</kbd> | Quick sketch switcher (works in text fields) |
+| <kbd>Alt V</kbd> | Show or hide the velocity lane | <kbd>⇧ I</kbd> | Roll a random idea (<kbd>⇧</kbd>+click `Idea` rerolls only the melody) |
+| <kbd>⇧ C</kbd> | Show or hide the chord picker | | |
 
 Shortcuts are ignored while a text input has focus, except <kbd>Esc</kbd>, which leaves the input.

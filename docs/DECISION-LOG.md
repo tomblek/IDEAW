@@ -365,3 +365,43 @@ Status: active
 Decision: (the user chose it) with no saved preference the picker is closed, and <kbd>Shift</kbd>+<kbd>C</kbd> shows or hides it. This accepts the shortcut that D-023 proposed. An existing `ideaw.chordPicker` value in `localStorage` still wins.
 Why: principle 4 (typing is the fast path); the open picker took about a third of the screen.
 Rejected: open by default (hides the roll for the sake of discoverability); a bare key (clashes with note entry, D-023).
+
+## D-049 · 2026-12-08 · A tap-tempo session is one undo step that closes after a 2 s pause
+Status: active
+Decision: (stream J) the first tap opens an undo gesture and a pause over 2 s (or unmounting) closes it, so a whole run of taps is one step. BPM is the mean of the last four intervals, clamped to 40–240; it needs two taps. Any other edit made during the 2 s joins the same undo step, like inside a drag.
+Why: undo should take back "the tempo I just tapped", not each tap.
+
+## D-050 · 2026-12-08 · The metronome state lives in `ui/common`, is remembered, and the input reads it through `getMetronome`
+Status: active
+Decision: (stream J) `ui/common/metronome.ts` is a tiny external store (`useMetronome`, `getMetronome`, `setMetronome`) saved in `localStorage` as `ideaw.metronome`. The Click button and <kbd>K</kbd> use it; `createInput` takes `getMetronome` (replacing `metronomeAfterCountIn`) and `main.tsx` wires it, so the count-in gives the click back as the user had it.
+Why: `input/` may not import UI, and the store contract was left alone (D-047). Rejected: a store slice (a contract change for one boolean).
+
+## D-051 · 2026-12-08 · Velocity drag is relative and moves the whole selection as a group
+Status: active
+Decision: (stream K) grab a bar anywhere and drag; every selected note (or the one grabbed, if it isn't selected) moves by the same number of steps, clamped as a group so offsets survive at 1 and 127. One drag is one undo step (D-025). Among bars stacked at one start (chord notes), the bar whose top is nearest the pointer is grabbed.
+Why: a chord's internal dynamics survive an edit; the quieter bars stay reachable. Rejected: set-to-pointer-height (jumps on grab, flattens dynamics); topmost-wins.
+
+## D-052 · 2026-12-08 · Chord-tone ghosts reach ±12 semitones around the track's home pitch and hide while the chord track is muted
+Status: active
+Decision: (stream K) the home pitch is C5 for a melody and C2 for a bass (`GHOST_REACH`). Ghosts follow the chord track's mute, so the roll shows what you hear.
+Why: the ghosts used to tint every octave into a solid wall. Rejected: following the voiced octaves (targets vanish when the voicing moves) and all octaves.
+
+## D-053 · 2026-12-08 · The velocity lane is off by default and remembered; Esc in the roll only claims the key when it cleared a selection
+Status: active
+Decision: (stream K) `ideaw.velocityLane` in `localStorage` (`on`/`off`), toggled by <kbd>Alt V</kbd> from anywhere but a text box. Every roll handler that handles a key calls `preventDefault`, and Esc does so only when it cleared a selection, so an idle Esc still reaches the global registry.
+Why: velocity is polish (principle 1); it must not take roll height unasked. This is the J↔K rule of D-047.
+
+## D-054 · 2026-12-08 · <kbd>Shift I</kbd> rolls an idea; it replaces chords and melody in one undo step and never starts playback
+Status: active
+Decision: (stream L) <kbd>Shift I</kbd> or the `Idea` button writes a new progression into the chord track and a melody into the target note track (the selected note track, else the first non-bass one, else the first note track), then selects that track. <kbd>Shift</kbd>+click rerolls only the melody. It doesn't start or stop playback.
+Why: free in the shortcut table and in keys mode (plain letters only); next to <kbd>Shift C</kbd>. Rejected: <kbd>Alt I</kbd> (the roll's "invert"), a bare letter, auto-play (surprising; audio may be locked).
+
+## D-055 · 2026-12-08 · Idea generator rules: one diatonic chord per bar, a two-bar phrase with chord tones on strong beats
+Status: active
+Decision: (stream L, docs/specs/chord-text.md §8) 15 diatonic progression rows, one chord per bar over four bars (1–3 bars spread the four chords inside them; 4+ rely on the lane's loop fill); keys are transpositions in sharp spellings. The melody is a two-bar phrase from small rhythm-cell tables, chord tones on strong beats (the downbeat, and beat 3 in 4/4), mostly stepwise by a per-phrase contour, range C4–C6, ending on a chord tone. A seed makes it exact for tests.
+Why: musically safe and singable first; tuned by ear later (the tables are in `src/theory/idea.ts`, a test row each). Rejected: learned or n-gram models (same as D-033).
+
+## D-056 · 2026-12-08 · The chord textarea sends Ctrl/⌘ Z, Shift+Ctrl/⌘ Z and Ctrl/⌘ Y to the store's history
+Status: active
+Decision: (stream L) intercepted on `keydown`, plus `beforeinput` `historyUndo`/`historyRedo` for the context menu, so the textarea's native undo stack can't diverge from the store's.
+Why: `keydown` is needed because Chrome sends no `historyRedo` once the native stack is bypassed.

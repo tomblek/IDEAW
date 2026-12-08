@@ -1,5 +1,5 @@
 # Stream J: Quick capture
-Branch: ws/j-quick · Started: 2026-12-08 · Status: ready to merge (pending hub wiring of `getMetronome`)
+Branch: ws/j-quick · Started: 2026-12-08 · Status: merged (2026-12-08; decisions folded into D-049..D-056)
 
 Full scope, ownership and the cross-stream rule: docs/PLAN.md § Phase 3. Tick the boxes below as you go.
 

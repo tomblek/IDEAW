@@ -75,3 +75,13 @@ Last verified on the hub branch before landing: check green (340 unit tests), bu
 User said "Phase 3" and chose "Quick wins + leftovers" and a picker that starts closed (D-047, D-048). Three streams instead of the four first sketched, because the leftovers went to the stream that owns each folder:
 J Quick capture (tap tempo, Ctrl/⌘K switcher, metronome state, registry, names, label), K Velocity (lane, roll leftovers, `getRollGrid`), L Ideas (generator, picker default, textarea undo).
 No contract change. Hub wires `getGrid` and `getMetronome` in `main.tsx` at integration. Plan in docs/PLAN.md § Phase 3, stream files in `notes/streams/`.
+
+## 2026-12-08: Phase 3 streams J, K, L built and integrated (M4)
+Three cloud sessions started from the plan commit (`aab5a93`), each rebased on the hub branch. All finished in about 5 to 10 minutes. Integrated on scratch branch `integ/phase3`, one at a time.
+- J Quick capture (`ws/j-quick`): tap tempo (`T`, `Tap` button, pure `tapTempo`), `Ctrl/⌘ K` sketch switcher, metronome state in `ui/common` (remembered), `getMetronome` replaces `metronomeAfterCountIn`, registry ignores `defaultPrevented`, `(2)` suffix for same-name new sketches, Export menu label no longer wraps. D-049, D-050.
+  Hub wiring: `createInput({ getMetronome })`, and the e2e it had left as `fixme` ("Click stays on through a count-in") was enabled; it passed.
+- K Velocity (`ws/k-velocity`): velocity lane (off by default, `Alt V`, relative group drag), ghosts follow chord mute and reach ±12 semitones, roll handlers call `preventDefault`, `getRollGrid()`. D-051..D-053. Hub wiring: `createInput({ getGrid: getRollGrid })`.
+- L Ideas (`ws/l-ideas`): `generateIdea`/`generateMotif` (spec §8, seeded), `Idea` button and `Shift I` (`Shift`+click rerolls only the melody), chord picker closed by default with `Shift C`, textarea undo/redo through the store; `chords.spec.ts` opens the picker first. D-054..D-056.
+- Combined result: `pnpm check` green (413 unit tests), `pnpm build` ok, e2e 56 green. A screenshot with the real engine shows no console errors; the picker is closed, `Tap` and `Idea` are in place, a rolled idea fills the roll, the velocity lane is on, and the `Ctrl K` switcher opens.
+- No contract change and no merge conflicts. PRODUCT.md got the new shortcuts, the helpers list and the closed picker.
+- Not on `main` yet; the listening checks and landing are the user's. Listening checks owed are in NEXT item 2.
