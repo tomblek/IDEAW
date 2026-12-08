@@ -6,6 +6,7 @@ import { createInput } from '@/input';
 import { bootSketchbook } from '@/persistence';
 import { useApp } from '@/store';
 import { EngineProvider, getMetronome } from '@/ui/common';
+import { getRollGrid } from '@/ui/pianoroll';
 import { SketchbookProvider } from '@/ui/sketchbook';
 import '@/ui/common/theme.css';
 import { App } from './App';
@@ -25,8 +26,8 @@ const engine: AudioEngine = useFake ? createFakeEngine() : createToneEngine();
 const { service } = await bootSketchbook(useApp);
 wireEngineToStore(engine, useApp);
 // Live input: computer keyboard and Web MIDI play the selected track; R records into it (stream G).
-// The count-in gives the click back as the user had it (J); recording quantizes to the roll's snap (K, wired when it lands).
-const input = createInput({ store: useApp, engine, getMetronome });
+// The count-in gives the click back as the user had it (J); recording quantizes to the roll's snap (K).
+const input = createInput({ store: useApp, engine, getMetronome, getGrid: getRollGrid });
 
 if (useFake)
   window.__ideaw = { engine: engine as ReturnType<typeof createFakeEngine>, store: useApp };
