@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { LIMITS } from '@/model';
 import { useApp } from '@/store';
 import { pitchClassName } from '@/theory';
@@ -33,7 +33,8 @@ const LENGTHS = [1, 2, 4, 8, 16, 32].map((n) => ({
   label: `${n} ${n === 1 ? 'bar' : 'bars'}`,
 }));
 
-export function TransportBar() {
+/** `children` sits after the metronome: the app puts the record controls there (stream G). */
+export function TransportBar({ children }: { children?: ReactNode }) {
   const engine = useEngine();
   const state = useEngineState();
   const sketch = useApp((s) => s.sketch);
@@ -130,6 +131,7 @@ export function TransportBar() {
         <MetronomeIcon />
         Click
       </Button>
+      {children}
       <span className={styles.spacer} />
       <div className={styles.group}>
         <Button
