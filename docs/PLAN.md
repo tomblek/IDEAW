@@ -104,6 +104,12 @@ write it into the stream file and the status board.
 > Done = the checklist is done, `pnpm check` and `pnpm test:e2e` are green after a rebase on main, and the stream file
 > is updated (status, proposed decisions, handoff notes).
 
+**The hub does not wait to be told** (a clean finish sends the hub no notification; learned in Phase 1). Right after launching streams, the hub:
+1. schedules its own check-ins with `send_later` (every ~5 min) and, on each one, reads every stream with `get_session` (`status_bucket`, `post_turn_summary`) and `git fetch` for new commits on `ws/*`;
+2. when a stream is `completed`, reads its stream file and merges it into a scratch integration branch (a stream with a `contract:` commit goes first), then runs `pnpm check`, `pnpm test:e2e` and `pnpm build`, and looks at a screenshot of the combined app (checks that pass per stream can still fail combined);
+3. stops scheduling check-ins once every stream is `completed` or `failed`, and reports once: what is green, what was fixed in integration, what still needs a person (listening checks, decisions, landing on `main`).
+Add to every kickoff prompt: "End your last message with one line: `READY TO MERGE` or `BLOCKED: <why>`. If you have `send_message`, also send that line to the hub session."
+
 **Stream file template**: `notes/streams/<ID>.md`
 
 ```markdown
