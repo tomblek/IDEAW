@@ -2,8 +2,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type GridId, LIMITS, loopTicks, type Note, type NoteTrack, PPQ, type Tick } from '@/model';
 import { useApp } from '@/store';
 import { parseProgression, pitchName, scalePitchClasses } from '@/theory';
-import { Button, useEngine, useEngineState } from '@/ui/common';
-import { chordGhosts } from './chordGhosts';
+import { Button, trackColor, useEngine, useEngineState } from '@/ui/common';
+import { chordGhosts, inGhostRange } from './chordGhosts';
 import {
   defaultCenterPitch,
   GUTTER_W,
@@ -36,6 +36,7 @@ import {
   transposeByScale,
 } from './melodyTools';
 import styles from './PianoRoll.module.css';
+import { VelocityLane } from './VelocityLane';
 import { SNAP_OPTIONS, snapTicks, useRoll } from './viewState';
 
 const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
@@ -102,12 +103,22 @@ function Roll({ track }: { track: NoteTrack }) {
   const lengthBars = useApp((s) => s.sketch.lengthBars);
   const key = useApp((s) => s.sketch.key);
   const loop = loopTicks({ beatsPerBar, lengthBars });
-  const { snap, selection, scaleSnap, draw, ghosts: showGhosts, lastLength } = useRoll();
+  const {
+    snap,
+    selection,
+    scaleSnap,
+    draw,
+    ghosts: showGhosts,
+    velocity: showVelocity,
+    lastLength,
+  } = useRoll();
+  const trackIndex = useApp((s) => s.sketch.tracks.findIndex((t) => t.id === track.id));
   const grid = snapTicks(snap);
   const inKey = useMemo(() => new Set(scalePitchClasses(key)), [key]);
+  // A muted chord track is silent, so its ghosts go too (null hides them).
   const chordText = useApp((s) => {
     const t = s.sketch.tracks.find((x) => x.kind === 'chords');
-    return t?.kind === 'chords' ? t.text : null;
+    return t?.kind === 'chords' && !t.muted ? t.text : null;
   });
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -196,7 +207,7 @@ function Roll({ track }: { track: NoteTrack }) {
     return () => cancelAnimationFrame(raf);
   }, [engine, engineState]);
 
-  // Alt+1..4 pick the snap; Alt+S / Alt+D / Alt+G toggle scale snap, draw mode and chord ghosts.
+  // Alt+1..4 pick the snap; Alt+S / Alt+D / Alt+G / Alt+V toggle scale snap, draw mode, chord ghosts and the velocity lane.
   // From anywhere except a text box.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -208,6 +219,7 @@ function Roll({ track }: { track: NoteTrack }) {
         KeyS: () => roll.setScaleSnap(!roll.scaleSnap),
         KeyD: () => roll.setDraw(!roll.draw),
         KeyG: () => roll.setGhosts(!roll.ghosts),
+        KeyV: () => roll.setVelocity(!roll.velocity),
       };
       const run = toggle[e.code];
       if (run) {
@@ -451,6 +463,7 @@ function Roll({ track }: { track: NoteTrack }) {
       return;
     }
     if (e.key === 'Escape') {
+      if (useRoll.getState().selection.length > 0) e.preventDefault(); // handled; else leave Esc to the app
       useRoll.getState().select([]);
       return;
     }
@@ -525,6 +538,7 @@ function Roll({ track }: { track: NoteTrack }) {
   );
   const loopX = tickToX(loop, v);
 
+  const home = defaultCenterPitch(track.instrument);
   const ghostRects = useMemo(() => {
     if (!showGhosts || chordText === null) return [];
     const out: Array<{
@@ -541,7 +555,7 @@ function Roll({ track }: { track: NoteTrack }) {
       if (x + w < 0 || x > width) return;
       for (const p of PITCHES) {
         const pc = p % 12;
-        if (g.pcs.has(pc))
+        if (g.pcs.has(pc) && inGhostRange(p, home))
           out.push({
             key: `${i}-${p}`,
             x,
@@ -553,7 +567,7 @@ function Roll({ track }: { track: NoteTrack }) {
       }
     });
     return out;
-  }, [showGhosts, chordText, beatsPerBar, loop, v, width]);
+  }, [showGhosts, chordText, beatsPerBar, loop, v, width, home]);
 
   /** Notes as drawn: dragged ones are shown at their preview position without touching the store. */
   const shown = (n: Note) => {
@@ -567,7 +581,10 @@ function Roll({ track }: { track: NoteTrack }) {
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar}>
-        <h2 className={styles.title} title="click add · drag move · edge resize · Del delete">
+        <h2
+          className={styles.title}
+          title="Click add · drag move · drag right edge to resize · double-click or Del delete · Ctrl/⌘ D duplicate · Shift-click or drag a box to select"
+        >
           {track.name}
         </h2>
         <label className={styles.field}>
@@ -620,6 +637,14 @@ function Roll({ track }: { track: NoteTrack }) {
           data-testid="roll-ghosts"
         >
           Ghosts
+        </Button>
+        <Button
+          pressed={showVelocity}
+          onClick={() => useRoll.getState().setVelocity(!showVelocity)}
+          title="Velocity lane under the notes: drag a bar to set how hard a note plays (Alt V)"
+          data-testid="roll-velocity"
+        >
+          Vel
         </Button>
         <label className={styles.field}>
           Length
@@ -882,6 +907,18 @@ function Roll({ track }: { track: NoteTrack }) {
           </g>
         </svg>
       </div>
+      {showVelocity && (
+        <VelocityLane
+          trackId={track.id}
+          notes={track.notes}
+          selected={selected}
+          view={v}
+          width={width}
+          loop={loop}
+          color={trackColor(trackIndex)}
+          focusRoll={() => scrollRef.current?.focus({ preventScroll: true })}
+        />
+      )}
     </div>
   );
 }
