@@ -71,7 +71,7 @@ test('Ctrl K opens the switcher; type, arrow and Enter open another sketch; Esc 
 });
 
 // Needs the hub to pass `getMetronome` to createInput in main.tsx; enable it at integration.
-test.fixme('Click stays on through a count-in', async ({ page }) => {
+test('Click stays on through a count-in', async ({ page }) => {
   await page.getByTestId('bpm').fill('240'); // a one-bar count-in lasts 1 s
   await page.getByTestId('bpm').press('Enter');
   await page.getByTestId('metronome').click();
