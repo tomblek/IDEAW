@@ -16,9 +16,9 @@ A **hub** session on `main` merges streams and keeps the shared notes.
 | 1 | **D Shell** (layout, transport, tracks, undo) | `ws/d-shell` | merged to `main` (2026-12-08) |
 | 2 | **E Sketchbook** (persistence) | `ws/e-sketchbook` | in progress (session launched 2026-12-08) |
 | 2 | **F Export** (MIDI, WAV) | `ws/f-export` | in progress (session launched 2026-12-08) |
-| 2 | **G Live input** (keyboard, MIDI, record) | `ws/g-input` | not started (M1 is on `main`; listening checks pending) |
-| 2 | **H Harmony helpers** (patterns, auto-bass, suggestions) | `ws/h-harmony` | not started (M1 is on `main`; listening checks pending) |
-| 2 | **I Melody helpers** (ghosts, scale snap, tools) | `ws/i-melody` | not started (M1 is on `main`; listening checks pending) |
+| 2 | **G Live input** (keyboard, MIDI, record) | `ws/g-input` | in progress (session launched 2026-12-08) |
+| 2 | **H Harmony helpers** (patterns, auto-bass, suggestions) | `ws/h-harmony` | in progress (session launched 2026-12-08) |
+| 2 | **I Melody helpers** (ghosts, scale snap, tools) | `ws/i-melody` | in progress (session launched 2026-12-08) |
 
 Statuses: `not started` → `in progress` → `ready to merge` → `merged`, or `blocked on X`.
 
