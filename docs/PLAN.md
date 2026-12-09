@@ -287,11 +287,11 @@ Owns `src/ui/pianoroll/**`. Size: M.
 
 ---
 
-## Phase 3: faster ideas (backlog, status as of 2026-12-08, see D-047..D-049)
+## Phase 3: faster ideas (backlog, status as of 2026-12-09, see D-047..D-050)
 
 - [x] Share via URL (compressed sketch in the hash; opening it adds a copy). `io/share.ts`.
 - [x] PWA install and offline (manifest, network-first shell cache in production). `public/sw.js`.
-- [x] Git page: GitHub Pages from `main` (`.github/workflows/pages.yml`). Needs Settings → Pages → GitHub Actions.
+- [x] Git page: GitHub Pages from `main` (`.github/workflows/pages.yml`). Live at https://tomblek.github.io/IDEAW/ (D-050).
 - [x] Tap tempo (<kbd>T</kbd>).
 - [x] "Random idea" generator (<kbd>Shift</kbd>+<kbd>I</kbd>): progression and motif in the key, one undo step.
 - [x] Recent-sketch quick switcher (<kbd>Ctrl/⌘ K</kbd>).

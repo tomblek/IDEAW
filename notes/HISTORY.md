@@ -75,3 +75,8 @@ Last verified on the hub branch before landing: check green (340 unit tests), bu
 User said "Fast fwd phase 3 and build the git page". Read as: build the backlog items that need no contract change, and publish the built app to GitHub Pages (confirmed by the user).
 Built: tap tempo, random idea, quick switcher, share link, PWA offline shell, GitHub Pages workflow. Tests: `pnpm check` green (357 unit tests, 10 pre-existing warnings), e2e 47 green (3 new in `tests/e2e/phase3.spec.ts`), production build ok at `/` and at `/IDEAW/`.
 Not built, waiting for a yes: drum track and A/B variations (contract changes), swing/humanize (sound change). Not started: velocity lane, touch layout, sampled piano. D-047..D-049.
+
+## 2026-12-09: the git page goes live
+User: "The git page is ready, but it won't go live until the Pages setting is on and the branch is merged to main... Can you do this". Found the page on `claude/dreamy-cerf-9di8hq` (one commit ahead of `main`), checked it (check green, 357 unit tests; build at `/IDEAW/`; e2e 47 green) and fast-forwarded `main` to `596aea8`.
+The Pages API is blocked in the cloud session, so the user did the settings. First deploy: 404, Pages not enabled. After the source change: rejected before any step, "Branch main is not allowed to deploy to github-pages due to environment protection rules" (the default branch isn't `main`); the user allowed `main` in the environment, a fresh `workflow_dispatch` run passed, and the user confirmed the page loads. D-050.
+Open: `claude/amazing-feynman-wjigg5` (streams J, K, L integration) is unmerged and overlaps the git-page commit.
