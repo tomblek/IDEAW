@@ -1,4 +1,6 @@
+export { spliceBars } from './barText';
 export { BASS_STYLES, type BassStyle, generateBass, loopNotes } from './bass';
+export { type HarmonizeRequest, harmonizeMelody } from './harmonize';
 export { generateIdea, type Idea, type IdeaShape } from './idea';
 export { parseProgression, placeholders } from './parser';
 export { renderChordTrack } from './render';

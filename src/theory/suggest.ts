@@ -15,7 +15,7 @@ export function diatonicTriads(key: Key): string[] {
 }
 
 /** Next scale degrees (0 = tonic) by the previous chord's degree, most common first. */
-const AFTER_MAJOR: number[][] = [
+export const AFTER_MAJOR: number[][] = [
   [3, 4, 5], // I → IV V vi
   [4, 3, 0], // ii → V IV I
   [5, 3, 1], // iii → vi IV ii
@@ -24,7 +24,7 @@ const AFTER_MAJOR: number[][] = [
   [3, 1, 4], // vi → IV ii V
   [0, 5, 2], // vii° → I vi iii
 ];
-const AFTER_MINOR: number[][] = [
+export const AFTER_MINOR: number[][] = [
   [5, 6, 3], // i → VI VII iv
   [4, 0, 3], // ii° → v i iv
   [5, 3, 6], // III → VI iv VII

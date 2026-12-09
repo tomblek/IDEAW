@@ -53,6 +53,9 @@
 - **Export:** MIDI (one MIDI track per sketch track; chords baked), WAV (N loops), JSON backup and import.
 - **Helpers:** scale-row highlight, chord-tone ghosts behind the melody, scale snap, auto-bass from chords,
   chord rhythm patterns, computer-keyboard and Web MIDI note input with recording.
+- **Chords from melody** (Phase 3, D-050): pick bars on the bar strip above the piano roll (click, drag or <kbd>⇧</kbd>-click),
+  or select notes, then press **Chords** (<kbd>Alt H</kbd>) → those bars of the chord text get chords that fit the melody;
+  the other bars are left alone. Pressing again on the same bars **rerolls** (a new seed, "take N"). Each press is one undo step.
 
 ### Out of v1 (do not build; send these to the real DAW)
 
@@ -119,5 +122,6 @@ New feature ideas go into the backlog in [`PLAN.md`](PLAN.md#backlog-phase-3), n
 | <kbd>↑</kbd><kbd>↓</kbd> / <kbd>⇧↑</kbd><kbd>⇧↓</kbd> | Transpose a semitone / an octave | <kbd>←</kbd><kbd>→</kbd> | Nudge by the snap value |
 | <kbd>Alt 1</kbd>–<kbd>Alt 4</kbd> | Snap 1/4, 1/8, 1/16, 1/8T | <kbd>Ctrl/⌘ E</kbd> | Export menu |
 | <kbd>R</kbd> | Arm or disarm recording | <kbd>Alt N</kbd> | New sketch |
+| <kbd>Alt H</kbd> | Chords from melody for the picked bars (again: reroll) | <kbd>Esc</kbd> (in the roll) | Clear the note selection and the picked bars |
 
 Shortcuts are ignored while a text input has focus, except <kbd>Esc</kbd>, which leaves the input.

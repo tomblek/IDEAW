@@ -4,6 +4,8 @@ import { GRID, type GridId, type Id, type Tick } from '@/model';
 
 export interface RollState {
   selection: Id[];
+  /** Bars [from, to) picked on the bar strip, for "Chords from melody". Picking bars clears the note selection. */
+  bars: readonly [number, number] | null;
   snap: GridId;
   /** Length of the last note drawn or resized; null until then, so new notes default to the snap step. */
   lastLength: Tick | null;
@@ -17,6 +19,7 @@ export interface RollState {
   ghosts: boolean;
   select(ids: Id[]): void;
   toggle(id: Id): void;
+  setBars(bars: readonly [number, number] | null): void;
   setSnap(snap: GridId): void;
   setLastLength(t: Tick | null): void;
   setScrollTop(trackId: Id, y: number): void;
@@ -34,13 +37,16 @@ const update = (patch: Partial<RollState> | ((s: RollState) => Partial<RollState
 };
 state = {
   selection: [],
+  bars: null,
   snap: 'e',
   lastLength: null,
   scrollTop: {},
   scaleSnap: false,
   draw: false,
   ghosts: true,
-  select: (ids) => update({ selection: ids }),
+  // A note selection and a bar range are two ways to say "these bars": the newer one wins.
+  select: (ids) => update((s) => ({ selection: ids, bars: ids.length > 0 ? null : s.bars })),
+  setBars: (bars) => update((s) => ({ bars, selection: bars ? [] : s.selection })),
   toggle: (id) =>
     update((s) => ({
       selection: s.selection.includes(id)

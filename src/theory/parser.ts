@@ -8,14 +8,14 @@ const REST = /^(?:_|n\.?c\.?)$/i;
 /** A `?` slot asks for suggestions (stream H); until it is filled it sounds as a rest. */
 const PLACEHOLDER = '?';
 
-interface Token {
+export interface Token {
   text: string;
   src: [number, number];
 }
-type Item = { bar: true } | { bar: false; token: Token };
+export type Item = { bar: true } | { bar: false; token: Token };
 
 /** Whitespace-separated tokens; `|` is always its own token; `//` starts a comment to end of line. */
-function tokenize(text: string): Item[] {
+export function tokenize(text: string): Item[] {
   const items: Item[] = [];
   let i = 0;
   while (i < text.length) {

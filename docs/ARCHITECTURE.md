@@ -171,6 +171,9 @@ export function renderChordTrack(track: ChordTrack, sketch: Sketch): Note[];
 export function scalePitchClasses(key: Key): PitchClass[];
 export function pitchClassName(pc: PitchClass): string; // 1 → "C#"
 export function pitchName(pitch: Midi): string;   // 61 → "C#4"
+// Phase 3 (D-050): chords from a melody, and writing whole bars into chord text.
+export function harmonizeMelody(req: HarmonizeRequest): string[]; // one entry per bar: "Am" or "F G"; seeded
+export function spliceBars(text: string, fromBar: number, content: string[], loopBars: number): string;
 ```
 
 Behavior is specified in [`specs/chord-text.md`](specs/chord-text.md). M0 ships a naive stub

@@ -145,7 +145,10 @@ test('200 notes: a drag stays responsive', async ({ page }) => {
   await page.getByTestId('roll-scroll').focus();
   await page.keyboard.press('Control+a');
   await expect(page.locator('[data-testid="roll-note"][data-selected="true"]')).toHaveCount(200);
-  const n = (await page.locator('[data-testid="roll-note"] rect').first().boundingBox())!;
+  // The first note is C4, at the roll's bottom edge: scroll it into view so the drag grabs it.
+  const first = page.locator('[data-testid="roll-note"] rect').first();
+  await first.scrollIntoViewIfNeeded();
+  const n = (await first.boundingBox())!;
   const t0 = Date.now();
   await page.mouse.move(n.x + 5, n.y + 5);
   await page.mouse.down();

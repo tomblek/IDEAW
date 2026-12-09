@@ -1,8 +1,15 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type GridId, LIMITS, loopTicks, type Note, type NoteTrack, PPQ, type Tick } from '@/model';
 import { useApp } from '@/store';
-import { parseProgression, pitchName, scalePitchClasses } from '@/theory';
+import {
+  harmonizeMelody,
+  parseProgression,
+  pitchName,
+  scalePitchClasses,
+  spliceBars,
+} from '@/theory';
 import { Button, useEngine, useEngineState } from '@/ui/common';
+import { BarStrip } from './BarStrip';
 import { chordGhosts } from './chordGhosts';
 import {
   defaultCenterPitch,
@@ -24,6 +31,7 @@ import {
   xToTick,
   yToPitch,
 } from './geometry';
+import { harmonyRange, melodySignature, rootBefore } from './harmony';
 import {
   invertAroundFirst,
   LENGTH_PRESETS,
@@ -102,13 +110,16 @@ function Roll({ track }: { track: NoteTrack }) {
   const lengthBars = useApp((s) => s.sketch.lengthBars);
   const key = useApp((s) => s.sketch.key);
   const loop = loopTicks({ beatsPerBar, lengthBars });
-  const { snap, selection, scaleSnap, draw, ghosts: showGhosts, lastLength } = useRoll();
+  const { snap, selection, bars, scaleSnap, draw, ghosts: showGhosts, lastLength } = useRoll();
   const grid = snapTicks(snap);
   const inKey = useMemo(() => new Set(scalePitchClasses(key)), [key]);
   const chordText = useApp((s) => {
     const t = s.sketch.tracks.find((x) => x.kind === 'chords');
     return t?.kind === 'chords' ? t.text : null;
   });
+  const chordTrackId = useApp((s) => s.sketch.tracks.find((x) => x.kind === 'chords')?.id ?? null);
+  /** The last "Chords" take: pressing again on the same bars and melody rerolls with the next seed. */
+  const [take, setTake] = useState<{ sig: string; seed: number } | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -196,7 +207,8 @@ function Roll({ track }: { track: NoteTrack }) {
     return () => cancelAnimationFrame(raf);
   }, [engine, engineState]);
 
-  // Alt+1..4 pick the snap; Alt+S / Alt+D / Alt+G toggle scale snap, draw mode and chord ghosts.
+  // Alt+1..4 pick the snap; Alt+S / Alt+D / Alt+G toggle scale snap, draw mode and chord ghosts;
+  // Alt+H writes chords from the melody.
   // From anywhere except a text box.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -208,6 +220,7 @@ function Roll({ track }: { track: NoteTrack }) {
         KeyS: () => roll.setScaleSnap(!roll.scaleSnap),
         KeyD: () => roll.setDraw(!roll.draw),
         KeyG: () => roll.setGhosts(!roll.ghosts),
+        KeyH: () => harmonizeRef.current(),
       };
       const run = toggle[e.code];
       if (run) {
@@ -436,6 +449,52 @@ function Roll({ track }: { track: NoteTrack }) {
     useRoll.getState().select([...selNotes.map((n) => n.id), ...ids]);
   };
 
+  // Chords from melody: the picked bars (bar strip, else the selected notes' bars) get chords that fit this
+  // track's notes. Pressing again on the same bars and melody rerolls (next seed); a take that would not
+  // change the text is skipped. Each press is one undo step.
+  const range = harmonyRange(bars, selNotes, beatsPerBar, lengthBars);
+  const rangeSig = range
+    ? `${track.id}|${range[0]}-${range[1]}|${melodySignature(track.notes, range, beatsPerBar)}`
+    : null;
+  const rerolling = take !== null && take.sig === rangeSig;
+  const harmonize = () => {
+    if (!range || !rangeSig || chordTrackId === null || chordText === null) return;
+    const prevRoot = rootBefore(chordText, beatsPerBar, range[0]);
+    let seed = rerolling ? take.seed + 1 : 0;
+    let next = chordText;
+    for (let tries = 0; tries < 24; tries++, seed++) {
+      const content = harmonizeMelody({
+        notes: track.notes,
+        key,
+        beatsPerBar,
+        fromBar: range[0],
+        toBar: range[1],
+        prevRoot,
+        seed,
+      });
+      next = spliceBars(chordText, range[0], content, lengthBars);
+      if (next !== chordText) break;
+    }
+    setTake({ sig: rangeSig, seed });
+    if (next === chordText) return;
+    actions.beginGesture();
+    actions.setChordText(chordTrackId, next);
+    actions.endGesture();
+  };
+  const barsLabel = range
+    ? range[1] - range[0] > 1
+      ? `bars ${range[0] + 1}–${range[1]}`
+      : `bar ${range[0] + 1}`
+    : '';
+  const harmonizeTitle =
+    chordTrackId === null
+      ? 'Add a chord track first'
+      : range
+        ? `${rerolling ? 'Another take of the chords' : 'Write chords that fit this melody'} for ${barsLabel} (Alt H, undoable)`
+        : 'Pick bars here (click or drag the bar numbers) or select notes, then write chords that fit them (Alt H)';
+  const harmonizeRef = useRef(harmonize);
+  harmonizeRef.current = harmonize;
+
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.target instanceof HTMLElement && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))
       return;
@@ -452,6 +511,7 @@ function Roll({ track }: { track: NoteTrack }) {
     }
     if (e.key === 'Escape') {
       useRoll.getState().select([]);
+      useRoll.getState().setBars(null);
       return;
     }
     if (e.altKey && !mod) {
@@ -705,6 +765,25 @@ function Roll({ track }: { track: NoteTrack }) {
           </Button>
         </span>
       </div>
+      <div className={styles.stripRow}>
+        <BarStrip view={view} width={width} beatsPerBar={beatsPerBar} loopBars={lengthBars} />
+        <div className={styles.stripTools}>
+          {rerolling && (
+            <span className={styles.take} data-testid="harmonize-take">
+              take {take.seed + 1}
+            </span>
+          )}
+          <Button
+            className={styles.stripButton}
+            disabled={!range || chordTrackId === null}
+            onClick={harmonize}
+            title={harmonizeTitle}
+            data-testid="tool-harmonize"
+          >
+            {rerolling ? 'Reroll' : 'Chords'}
+          </Button>
+        </div>
+      </div>
       <div
         ref={scrollRef}
         className={styles.scroll}
@@ -771,6 +850,15 @@ function Roll({ track }: { track: NoteTrack }) {
                   height={ROW_H}
                 />
               ))}
+              {bars && (
+                <rect
+                  className={styles.barSel}
+                  x={tickToX(bars[0] * beatsPerBar * PPQ, v)}
+                  y={0}
+                  width={((bars[1] - bars[0]) * beatsPerBar * PPQ * v.pxPerBeat) / PPQ}
+                  height={ROLL_HEIGHT}
+                />
+              )}
               <path
                 className={styles.lineSub}
                 d={lines.subs.map((x) => `M${x} 0V${ROLL_HEIGHT}`).join('')}

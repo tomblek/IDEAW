@@ -202,3 +202,58 @@
 .zoom {
   width: 80px;
 }
+
+/* Bar strip: bar numbers, and the bars picked for "Chords". */
+.stripRow {
+  display: flex;
+  align-items: center;
+  flex: none;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.strip {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  user-select: none;
+  touch-action: none;
+  cursor: pointer;
+}
+.stripTools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 6px;
+}
+.stripButton {
+  height: 20px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.stripCell {
+  fill: transparent;
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.stripCell:hover {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.stripSel {
+  fill: color-mix(in srgb, var(--accent) 35%, transparent);
+  pointer-events: none;
+}
+.stripLabel {
+  fill: var(--text-dim);
+  font: 600 10px var(--font-ui);
+  pointer-events: none;
+}
+.barSel {
+  fill: var(--accent);
+  opacity: 0.08;
+  pointer-events: none;
+}
+.take {
+  color: var(--text-dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}

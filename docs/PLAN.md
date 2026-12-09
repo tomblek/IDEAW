@@ -295,6 +295,7 @@ Owns `src/ui/pianoroll/**`. Size: M.
 - [x] Tap tempo (<kbd>T</kbd>).
 - [x] "Random idea" generator (<kbd>Shift</kbd>+<kbd>I</kbd>): progression and motif in the key, one undo step.
 - [x] Recent-sketch quick switcher (<kbd>Ctrl/⌘ K</kbd>).
+- [x] Chords from melody (D-050): bar strip above the piano roll, **Chords** / **Reroll** (<kbd>Alt H</kbd>). `theory/harmonize.ts`, `theory/barText.ts`. Listening check owed.
 - [ ] Drum track: needs a `contract:` change (a new `kind: 'drums'`). Waiting for the user's yes.
 - [ ] A/B variations inside one sketch: a model change (contract). Waiting for the user's yes.
 - [ ] Swing and humanize: changes the sound. Needs a listening check first.
